@@ -1,0 +1,36 @@
+{
+  "tiers": {
+    "poket": {
+      "directory": "tier-1-free",
+      "slug": "edisi-poket",
+      "displayName": "Edisi Poket",
+      "cssClass": "tier-free",
+      "seal": "seal-edisi-poket.svg",
+      "epubCssVars": "--epub-bg: #f5f0e8; --epub-fg: #1a1a1a; --epub-accent: #8b6914;"
+    },
+    "membangun": {
+      "directory": "tier-2-standard",
+      "slug": "edisi-membangun",
+      "displayName": "Edisi Membangun",
+      "cssClass": "tier-standard",
+      "seal": "seal-edisi-membangun.svg",
+      "epubCssVars": "--epub-bg: #ffffff; --epub-fg: #1a1a1a; --epub-accent: #2d5016;"
+    },
+    "teman-hidup": {
+      "directory": "tier-3-premium",
+      "slug": "teman-hidup",
+      "displayName": "Teman Hidup",
+      "cssClass": "tier-premium",
+      "seal": "seal-teman-hidup.svg",
+      "epubCssVars": "--epub-bg: #1a1a1a; --epub-fg: #f5f0e8; --epub-accent: #c9a84c;"
+    }
+  },
+  "fonts": {
+    "display": "FrauncesDisplay.woff2",
+    "displayItalic": "FrauncesDisplayItalic.woff2",
+    "body": "SourceSerifText.woff2",
+    "ui": "InterUI.woff2"
+  },
+  "brandAssetsDir": "docs/brand/assets",
+  "fontDir": "packages/brand-tools/fonts"
+}

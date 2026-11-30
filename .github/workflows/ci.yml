@@ -61,6 +61,16 @@ jobs:
         run: uv run pytest -q
       - name: Build the free-tier PDF end to end
         run: uv run ebook-builder build ../../content/ebooks/tier-1-free/manuscript --tier poket --out ../../dist
+      - name: Verify EPUB was produced alongside the PDF
+        run: |
+          ls ../../dist/*.epub
+          uv run python -c "
+          import pathlib, zipfile
+          epubs = list(pathlib.Path('../../dist').glob('*.epub'))
+          assert epubs and zipfile.is_zipfile(epubs[0]), 'No valid EPUB found'
+          with zipfile.ZipFile(epubs[0]) as zf:
+              assert zf.read('mimetype') == b'application/epub+zip'
+          "
 
   web:
     name: storefront (node)

@@ -29,7 +29,7 @@ describe("watermarkPdf", () => {
   it("keeps the page count and stamps the buyer on every page", async () => {
     const src = await PDFDocument.create();
     src.addPage(); src.addPage();
-    const out = await watermarkPdf(await src.save(), "Dilesenkan kepada a@x.com");
+    const out = await watermarkPdf(await src.save(), { email: "a@x.com" });
     const doc = await PDFDocument.load(out);
     expect(doc.getPageCount()).toBe(2);
     expect(Buffer.from(out).length).toBeGreaterThan((await src.save()).length);
@@ -37,7 +37,7 @@ describe("watermarkPdf", () => {
   it("tolerates non-latin characters in the stamp", async () => {
     const src = await PDFDocument.create();
     src.addPage();
-    await expect(watermarkPdf(await src.save(), "Dilesenkan kepada ünï@x.com — 日本")).resolves.toBeInstanceOf(Uint8Array);
+    await expect(watermarkPdf(await src.save(), { name: "ünï", email: "ünï@x.com — 日本" })).resolves.toBeInstanceOf(Uint8Array);
   });
 });
 

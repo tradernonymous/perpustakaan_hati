@@ -31,14 +31,16 @@ _UNSAFE = re.compile(r"[<>\"]")
 
 @dataclass
 class Buyer:
-    """Who the copy is licensed to. Both fields are optional."""
+    """Who the copy is licensed to. All fields are optional."""
 
     name: str = ""
     email: str = ""
+    order_id: str = ""
 
     def __post_init__(self) -> None:
         self.name = _clean(self.name)
         self.email = _clean(self.email)
+        self.order_id = _clean(self.order_id)
 
     @property
     def is_anonymous(self) -> bool:
@@ -66,11 +68,16 @@ def _clean(value: str) -> str:
 
 
 def watermark_label(buyer: Buyer) -> str:
-    """The buyer line as printed: name, then email, joined by a middot."""
+    """The buyer line as printed: name, then email, joined by a middot.
+
+    This is the canonical format shared with the Node storefront stamper
+    (apps/web/src/server/watermark.ts -> buyerLabel). When neither name nor
+    email is present, falls back to "Salinan Peribadi".
+    """
     if buyer.is_anonymous:
         return ANONYMOUS_LABEL
     if buyer.name and buyer.email:
-        return f"{buyer.name} · {buyer.email}"
+        return f"{buyer.name} \u00b7 {buyer.email}"
     return buyer.name or buyer.email
 
 

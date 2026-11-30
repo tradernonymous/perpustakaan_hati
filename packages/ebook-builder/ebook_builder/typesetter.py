@@ -23,23 +23,20 @@ from .watermark import Buyer, Watermark, build_watermark_css, watermark_label
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 INTERIOR_TEMPLATE = TEMPLATES / "ebook-interior.html"
 
-TIER_CLASSES = {
-    "poket": "tier-free",
-    "membangun": "tier-standard",
-    "teman-hidup": "tier-premium",
-}
+# Single source of truth for tier metadata — shared between Python builders,
+# EPUB renderer, and the TypeScript storefront catalog.
+_TIER_CONFIG_PATH = Path(__file__).resolve().parents[3] / "docs" / "brand" / "tier-config.json"
 
-# The seal that goes on the printed cover. Each tier has its own
-# silhouette, so the cover tells the reader which edition it is even
-# before the title is read.
-TIER_SEALS = {
-    "poket": "seal-edisi-poket.svg",
-    "membangun": "seal-edisi-membangun.svg",
-    "teman-hidup": "seal-teman-hidup.svg",
-}
 
+@cache
+def _tier_config() -> dict:
+    return json.loads(_TIER_CONFIG_PATH.read_text(encoding="utf-8"))
+
+
+TIER_CLASSES = {k: v["cssClass"] for k, v in _tier_config()["tiers"].items()}
+TIER_SEALS = {k: v["seal"] for k, v in _tier_config()["tiers"].items()}
+EDITION_NAMES = {k: v["displayName"] for k, v in _tier_config()["tiers"].items()}
 BRAND_ASSETS = Path(__file__).resolve().parents[3] / "docs" / "brand" / "assets"
-EDITION_NAMES = {"poket": "Edisi Poket", "membangun": "Edisi Membangun", "teman-hidup": "Teman Hidup"}
 POCKET_TREATMENTS = {
     "Kad Refleksi": ("reflection", 4),
     "Ceklis Pencetus Attach": ("checklist", 0),
@@ -107,21 +104,23 @@ def _style_block() -> str:
     return match.group(1).strip() if match else ""
 
 
-def _fonts_css() -> str:
+def _fonts_css(font_base: Path | None = None) -> str:
     """The brand font faces, with paths rewritten to absolute file URLs.
 
     WeasyPrint resolves relative URLs against the HTML's base URL, and the
     builder renders from a temp directory, so the fonts must be absolute.
+    Pass ``font_base`` to override the default location (useful in containers).
     """
-    fonts = Path(__file__).resolve().parents[1].parent / "brand-tools" / "fonts"
+    fonts = font_base or (Path(__file__).resolve().parents[1].parent / "brand-tools" / "fonts")
+    config = _tier_config()["fonts"]
     faces = []
-    for family, filename, style in (
-        ("Fraunces", "FrauncesDisplay.woff2", "normal"),
-        ("Fraunces", "FrauncesDisplayItalic.woff2", "italic"),
-        ("Source Serif 4", "SourceSerifText.woff2", "normal"),
-        ("Inter", "InterUI.woff2", "normal"),
+    for family, key, style in (
+        ("Fraunces", "display", "normal"),
+        ("Fraunces", "displayItalic", "italic"),
+        ("Source Serif 4", "body", "normal"),
+        ("Inter", "ui", "normal"),
     ):
-        url = (fonts / filename).as_uri()
+        url = (fonts / config[key]).as_uri()
         faces.append(
             "@font-face {\n"
             f"  font-family: '{family}';\n"
