@@ -43,6 +43,7 @@ select = ["E", "F", "I", "UP", "B", "PL"]
 "ebook_builder/pocket.py" = ["E501", "PLR0912", "PLR0915", "PLR2004", "PLW2901"]
 # The tests assert on literal thresholds and marker counts.
 "tests/test_pocket.py" = ["PLC0415", "PLR2004"]
+"tests/test_epub.py" = ["PLR2004"]
 
 [tool.ruff.lint.pylint]
 # The parser dispatches over many Markdown constructs by design.

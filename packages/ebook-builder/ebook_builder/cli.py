@@ -13,6 +13,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from .epub import render_epub
 from .manuscript import ManuscriptError, parse_markdown
 from .pdf import RenderError, render_pdf
 from .watermark import Buyer
@@ -60,6 +61,13 @@ def _build(args: argparse.Namespace) -> int:
         built.append(target)
         print(f"built {target}")
 
+        # EPUB alongside PDF
+        epub_name = f"{_slug(manuscript.title or path.stem)}-{_slug(tier)}.epub"
+        epub_target = out_dir / epub_name
+        render_epub(manuscript, epub_target, buyer)
+        built.append(epub_target)
+        print(f"built {epub_target}")
+
     print(f"{len(built)} file(s) built for tier '{tier}'")
     return 0
 
@@ -76,6 +84,9 @@ def _build_editions(output: Path) -> int:
         target = output / f"{slug}.pdf"
         render_pdf(manuscript, target)
         print(f"built {target}")
+        epub_target = output / f"{slug}.epub"
+        render_epub(manuscript, epub_target)
+        print(f"built {epub_target}")
     return 0
 
 

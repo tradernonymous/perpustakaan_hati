@@ -3,16 +3,74 @@ import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
 // Standard PDF fonts only cover Latin-1, so anything else becomes "?" rather than crashing.
 const latin1 = (s: string) => s.replace(/[^\x20-\x7e\xa0-\xff]/g, "?");
 
-/** Stamps the buyer on every page: a faint diagonal mark plus a footer line. Deters casual sharing. */
-export async function watermarkPdf(bytes: Uint8Array, text: string): Promise<Uint8Array> {
+/**
+ * Canonical buyer label matching the brand spec (docs/brand/ui-kit.md).
+ * Format: "Name · email" when both present, otherwise whichever exists,
+ * or "Salinan Peribadi" for anonymous delivery masters.
+ *
+ * This is the single source of truth for how a buyer line reads — used by
+ * both this Node stamper and the Python ebook-builder's watermark module.
+ */
+export function buyerLabel(name?: string | null, email?: string | null): string {
+  const n = (name ?? "").trim();
+  const e = (email ?? "").trim();
+  if (n && e) return `${n} \u00b7 ${e}`;
+  if (n) return n;
+  if (e) return e;
+  return "Salinan Peribadi";
+}
+
+const COPY_LINE = "Cop Perpustakaan Hati";
+
+/**
+ * Stamps every page with the brand-spec watermark:
+ *   - "Cop Perpustakaan Hati" diagonally at -20 deg, 10% opacity, gold-deep, bottom-right
+ *   - Buyer line at 7pt, 14% opacity, bottom-centre, pages 2-6 only
+ *
+ * This matches what the Python typesetter produces via CSS @page margin boxes,
+ * so build-time and delivery-time watermarks are visually identical.
+ */
+export async function watermarkPdf(bytes: Uint8Array, buyer: { name?: string | null; email?: string | null; orderId?: string }): Promise<Uint8Array> {
   const doc = await PDFDocument.load(bytes);
   const font = await doc.embedFont(StandardFonts.Helvetica);
-  const label = latin1(text);
-  for (const page of doc.getPages()) {
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const label = latin1(buyerLabel(buyer.name, buyer.email));
+  const copyLine = latin1(COPY_LINE);
+  // Gold-deep approximation in RGB: #b8860b -> (0.72, 0.53, 0.04)
+  const goldDeep = rgb(0.72, 0.53, 0.04);
+  // Sepia-deep approximation: #5c4a32 -> (0.36, 0.29, 0.20)
+  const sepiaDeep = rgb(0.36, 0.29, 0.20);
+
+  const pages = doc.getPages();
+  pages.forEach((page, i) => {
     const { width, height } = page.getSize();
-    page.drawText(label, { x: width * 0.12, y: height * 0.3, size: Math.max(14, width / 28), font, color: rgb(0.45, 0.45, 0.45), opacity: 0.16, rotate: degrees(35) });
-    page.drawText(label, { x: 24, y: 14, size: 7, font, color: rgb(0.4, 0.4, 0.4), opacity: 0.7 });
-  }
+    const pageNum = i + 1;
+
+    // "Cop Perpustakaan Hati" — every page, bottom-right, diagonal, 10% opacity
+    page.drawText(copyLine, {
+      x: width * 0.55,
+      y: 28,
+      size: 8,
+      font: bold,
+      color: goldDeep,
+      opacity: 0.10,
+      rotate: degrees(-20),
+    });
+
+    // Buyer line — pages 2-6 only, bottom-centre, 7pt, 14% opacity
+    if (pageNum >= 2 && pageNum <= 6 && label !== "Salinan Peribadi") {
+      const textWidth = font.widthOfTextAtSize(label, 7);
+      page.drawText(label, {
+        x: (width - textWidth) / 2,
+        y: 14,
+        size: 7,
+        font,
+        color: sepiaDeep,
+        opacity: 0.14,
+      });
+    }
+  });
+
   return doc.save();
 }
 

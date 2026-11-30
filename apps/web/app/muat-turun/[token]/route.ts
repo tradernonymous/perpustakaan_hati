@@ -29,7 +29,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ token: string 
     // whole flow can be tested; in production the buyer is told to wait.
     if (!demoMode()) return text("Fail ini belum sedia. Kami akan hubungi kamu.", 503);
     const ph = await placeholderPdf(PRODUCTS[t.p].name);
-    const stampedPh = await watermarkPdf(ph, `Dilesenkan kepada ${order.email} | Pesanan ${order.id.slice(0, 8)}`);
+    const stampedPh = await watermarkPdf(ph, { email: order.email, orderId: order.id.slice(0, 8) });
     return new Response(Buffer.from(stampedPh), {
       headers: {
         "content-type": "application/pdf",
@@ -39,7 +39,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ token: string 
     });
   }
 
-  const stamped = await watermarkPdf(source, `Dilesenkan kepada ${order.email} | Pesanan ${order.id.slice(0, 8)}`);
+  const stamped = await watermarkPdf(source, { email: order.email, orderId: order.id.slice(0, 8) });
   return new Response(Buffer.from(stamped), {
     headers: {
       "content-type": "application/pdf",
