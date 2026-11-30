@@ -3,6 +3,7 @@ import { EMAIL } from "@/src/server/validate";
 import { getOrders } from "@/src/server/instance";
 import { requestLoginLink } from "@/src/server/library";
 import { createRateLimiter } from "@/src/server/ratelimit";
+import { recordFirst } from "@/src/server/telemetry";
 
 export const runtime = "nodejs";
 
@@ -27,7 +28,8 @@ export async function POST(req: Request) {
   if (!email || email.length > 254 || !EMAIL.test(email)) return Response.json({ error: "Sila isi alamat e-mel yang sah." }, { status: 400 });
 
   if (byEmail.hit(email)) {
-    await requestLoginLink(email, { orders: getOrders(), env: process.env, allowReader: true, returnPage }).catch(() => false);
+    const sent = await requestLoginLink(email, { orders: getOrders(), env: process.env, allowReader: true, returnPage }).catch(() => false);
+    if (sent) recordFirst("email_send", "login_link", null, process.env).catch(() => {});
   }
   return Response.json(SAME_ANSWER, { status: 200 });
 }

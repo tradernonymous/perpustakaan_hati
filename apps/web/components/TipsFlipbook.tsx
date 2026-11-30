@@ -5,6 +5,13 @@ import pages from "@/src/tips-reader.json";
 import { TIPS_PATH } from "@/src/tips";
 import styles from "./TipsFlipbook.module.css";
 
+type FontSize = "small" | "base" | "large";
+const FONT_SIZES: { label: string; value: FontSize }[] = [
+  { label: "A−", value: "small" },
+  { label: "A", value: "base" },
+  { label: "A+", value: "large" },
+];
+
 export function TipsFlipbook({ initialPage = 1, artwork, signup, signedIn = false }: {
   initialPage?: number;
   artwork: boolean;
@@ -16,6 +23,7 @@ export function TipsFlipbook({ initialPage = 1, artwork, signup, signedIn = fals
   const [textMode, setTextMode] = useState(false);
   const [nativeFullscreen, setNativeFullscreen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [fontSize, setFontSize] = useState<FontSize>("base");
   const viewer = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const inlineFullscreenButton = useRef<HTMLButtonElement>(null);
@@ -118,6 +126,14 @@ export function TipsFlipbook({ initialPage = 1, artwork, signup, signedIn = fals
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-4">
+          <div className={styles.fontSize} role="group" aria-label="Saiz teks">
+            {FONT_SIZES.map(({ label, value }) => (
+              <button key={value} type="button" className={styles.fontBtn}
+                data-active={fontSize === value || undefined}
+                aria-label={`Saiz teks ${label}`} aria-pressed={fontSize === value}
+                onClick={() => setFontSize(value)}>{label}</button>
+            ))}
+          </div>
           <button ref={inDialog ? dialogCloseButton : inlineFullscreenButton} type="button"
             className="min-h-tap text-sm text-fg-healing underline" onClick={() => {
               if (inDialog) dialog.current?.close();
@@ -137,13 +153,15 @@ export function TipsFlipbook({ initialPage = 1, artwork, signup, signedIn = fals
   return (
     <div className="mx-auto grid max-w-grid gap-5">
       <section ref={viewer} className={`ph-card ${styles.viewer}`} data-expanded={nativeFullscreen}
+        data-font={fontSize}
         aria-label="Buku selak Tips Psikologi Suami Isteri" onKeyDown={handleReaderKeys}>
         {renderReader(false)}
       </section>
       <dialog ref={dialog} className={styles.fullscreenDialog} aria-label="Pembaca skrin penuh"
         onClose={() => { setDialogOpen(false); inlineFullscreenButton.current?.focus(); }}>
         {dialogOpen && (
-          <section className={styles.viewer} data-expanded="true" aria-label="Buku selak Tips Psikologi Suami Isteri" onKeyDown={handleReaderKeys}>
+          <section className={styles.viewer} data-expanded="true" data-font={fontSize}
+            aria-label="Buku selak Tips Psikologi Suami Isteri" onKeyDown={handleReaderKeys}>
             {renderReader(true)}
           </section>
         )}

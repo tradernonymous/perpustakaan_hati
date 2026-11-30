@@ -780,6 +780,11 @@ input:focus-visible{{outline:2px solid var(--green);outline-offset:2px}}button{{
             mini_app_url=settings.mini_app_url,
             scopes=list(token_meta.get("scopes") or []),
             publications=publications.workspace() if view == "publications" else [],
+            draft_revisions=(
+                {int(d["id"]): store.list_draft_revisions(int(d["id"])) for d in drafts}
+                if view in ("overview", "library")
+                else {}
+            ),
             csp_nonce=csp_nonce,
         ), logout_action=f'<form method=post action=/logout><input type=hidden name=csrf value="{html_module.escape(csrf, quote=True)}"><button class=signout>Sign out</button></form>')
         response = HTMLResponse(page)
@@ -1541,7 +1546,7 @@ input:focus-visible{{outline:2px solid var(--green);outline-offset:2px}}button{{
         modifier = str(data.get("modifier", "warmer")).strip()
         try:
             adjusted = adjust_draft_variant(draft, modifier, settings, app.state.http, store=store)
-            store.update_draft_content(draft_id, title=adjusted["title"], content=adjusted["content"])
+            store.update_draft_content(draft_id, title=adjusted["title"], content=adjusted["content"], source="adjust")
         except ResearchError as exc:
             return RedirectResponse(f"/?view=library&notice={quote(str(exc))}", status_code=303) if is_html else error(502, str(exc))
         if is_html:
@@ -1629,6 +1634,26 @@ input:focus-visible{{outline:2px solid var(--green);outline-offset:2px}}button{{
         if is_html:
             return RedirectResponse("/?view=library&notice=Draft+updated", status_code=303)
         return {"id": draft_id, "title": title, "content": content}
+
+    @app.get("/content/drafts/{draft_id}/revisions")
+    def content_draft_revisions(request: Request, draft_id: int):
+        if not signed_in(request):
+            return error(401, "Sign in first.")
+        if not store.get_draft(draft_id):
+            return error(404, "Draft not found.")
+        return {"id": draft_id, "revisions": store.list_draft_revisions(draft_id)}
+
+    @app.post("/content/drafts/{draft_id}/revisions/{revision}/restore")
+    async def content_draft_restore(request: Request, draft_id: int, revision: int):
+        is_html = _wants_html(request)
+        restored = store.restore_draft_revision(draft_id, revision)
+        if restored is None:
+            if is_html:
+                return RedirectResponse("/?view=library&err=Revision+not+found", status_code=303)
+            return error(404, "Draft or revision not found.")
+        if is_html:
+            return RedirectResponse(f"/?view=library&notice=Restored+revision+{revision}", status_code=303)
+        return {"id": draft_id, "revision": restored["revision"], "restored_from": int(revision)}
 
     @app.post("/content/drafts/{draft_id}/publish")
     async def content_draft_publish(request: Request, draft_id: int):

@@ -5,9 +5,15 @@ import { TESTIMONIALS } from "@/src/content";
 import styles from "./Testimonials.module.css";
 
 const ROTATION_MS = 9000;
-const COUNT = TESTIMONIALS.length;
 
-export function Testimonials() {
+export type TestimonialQuote = { who: string; quote: string; url: string };
+
+/**
+ * Suara Pembaca carousel. The page passes only consent-approved excerpts; the
+ * default is the published seed list so a fresh environment still renders.
+ */
+export function Testimonials({ quotes = TESTIMONIALS as readonly TestimonialQuote[] }: { quotes?: readonly TestimonialQuote[] }) {
+  const COUNT = quotes.length;
   const carousel = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [motionAllowed, setMotionAllowed] = useState(false);
@@ -40,10 +46,10 @@ export function Testimonials() {
   }, []);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || COUNT === 0) return;
     const timer = window.setTimeout(() => setActive((current) => (current + 1) % COUNT), ROTATION_MS);
     return () => window.clearTimeout(timer);
-  }, [active, playing]);
+  }, [active, playing, COUNT]);
 
   function move(direction: number) {
     setRotation("paused");
@@ -53,6 +59,9 @@ export function Testimonials() {
   function holdRotation() {
     setRotation((mode) => mode === "playing" ? "auto" : mode);
   }
+
+  // Nothing approved to show: render no section rather than an empty carousel.
+  if (COUNT === 0) return null;
 
   return (
     <div ref={carousel} role="region" aria-label="Maklum balas di Threads" aria-roledescription="karusel"
@@ -85,7 +94,7 @@ export function Testimonials() {
         )}
       </div>
       <div className="ph-card grid border-t-2 border-t-gold-deep">
-        {TESTIMONIALS.map((item, index) => (
+        {quotes.map((item, index) => (
           <a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer"
             aria-hidden={index !== active || undefined} tabIndex={index === active ? undefined : -1}
             className={`group col-start-1 row-start-1 min-w-0 rounded p-4 transition-colors hover:bg-surface-soft sm:p-6 ${index === active ? "" : "invisible pointer-events-none"}`}>

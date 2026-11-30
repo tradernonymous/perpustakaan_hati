@@ -1,5 +1,7 @@
+import { readAttribution } from "@/src/server/attribution";
 import { createRateLimiter } from "@/src/server/ratelimit";
 import { getStore } from "@/src/server/instance";
+import { recordFirst } from "@/src/server/telemetry";
 import { validateSubscribe } from "@/src/server/validate";
 
 export const runtime = "nodejs";
@@ -28,6 +30,10 @@ export async function POST(req: Request) {
 
   // Honeypot hit: look successful to the bot, store nothing.
   // Duplicates also return the same response so the form never reveals who is subscribed.
-  if (!result.bot) getStore().add(result.value);
+  if (!result.bot) {
+    getStore().add({ ...result.value, source: readAttribution(req.headers.get("cookie"))?.source ?? null });
+    // First storefront signup is worth knowing about; retries never re-alert.
+    recordFirst("signup", "newsletter", null, process.env).catch(() => {});
+  }
   return json({ ok: true }, 201);
 }

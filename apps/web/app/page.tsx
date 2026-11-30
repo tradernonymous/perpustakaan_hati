@@ -13,10 +13,32 @@ import { EcosystemHub } from "@/components/EcosystemHub";
 import { PlateGallery } from "@/components/PlateGallery";
 import { StatsStrip } from "@/components/StatsStrip";
 import { OrganizationSchema } from "@/components/OrganizationSchema";
+import { TESTIMONIALS } from "@/src/content";
+import { getConsentStore } from "@/src/server/instance";
+import type { ConsentRecord } from "@/src/server/consent-store";
 
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+/**
+ * Publish only consent-approved excerpts. The content.ts seed list is used
+ * solely when the queue itself is unreadable or brand new (fresh test env) —
+ * once a queue exists, its rows win even if none are approved, so a declined
+ * or withdrawn quote can never reappear through the fallback.
+ */
+function publishedQuotes() {
+  let rows: ConsentRecord[];
+  try {
+    rows = getConsentStore().list();
+  } catch {
+    rows = [];
+  }
+  if (rows.length === 0) return TESTIMONIALS;
+  return rows
+    .filter((r) => r.status === "approved")
+    .map((r) => ({ who: r.attribution_text ?? r.writer, quote: r.quote, url: r.source_url }));
+}
 
 function Section({ id, index, title, intro, tone = "plain", children }: {
   id?: string; index?: string; title: string; intro?: string; tone?: "plain" | "soft"; children: React.ReactNode;
@@ -34,6 +56,7 @@ function Section({ id, index, title, intro, tone = "plain", children }: {
 }
 
 export default function Home() {
+  const quotes = publishedQuotes();
   return (
     <>
       <SiteHeader />
@@ -56,9 +79,11 @@ export default function Home() {
         <Section index="05" id="plat" tone="soft" title="Enam plat Edisi Poket" intro="Ilustrasi dalam edisi percuma, satu untuk setiap bab yang kamu baca.">
           <PlateGallery />
         </Section>
-        <Section id="suara-pembaca" title="Suara Pembaca" intro="Maklum balas komuniti tentang perkongsian kami di Threads.">
-          <Testimonials />
-        </Section>
+        {quotes.length > 0 && (
+          <Section id="suara-pembaca" title="Suara Pembaca" intro="Maklum balas komuniti tentang perkongsian kami di Threads.">
+            <Testimonials quotes={quotes} />
+          </Section>
+        )}
         <Section index="07" id="soalan" tone="soft" title="Soalan lazim">
           <Faq />
         </Section>

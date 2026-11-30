@@ -131,3 +131,34 @@
 @media (prefers-reduced-motion: reduce) {
   .sheet { animation: none; }
 }
+
+/* Font-size controls — keep the same token language as the rest of the reader. */
+.fontSize {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.fontBtn {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--linen);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fontBtn[data-active] {
+  background: var(--gold-deep);
+  color: var(--paper);
+  border-color: var(--gold-deep);
+}
+
+/* Reader text scaling — data-font is set on both the inline and expanded viewer. */
+.viewer[data-font="small"] .text { font-size: 0.9rem; }
+.viewer[data-font="base"] .text { font-size: 1rem; }
+.viewer[data-font="large"] .text { font-size: 1.25rem; }
