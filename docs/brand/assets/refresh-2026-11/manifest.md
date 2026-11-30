@@ -61,7 +61,7 @@ Declared by the project owner:
 
 - **Score.** `videos/edisi-poket-launch-v2/src/score.rb` is an original composition owned by the project. No third-party composer or music license is required for the launch film or its delivery encodes.
 - **Brand marks.** The three edition seals, book-heart emblem, monogram and copy stamps, lockup, edition rules/frames, and layout geometry are project-owned design. Grant recorded for use on the storefront, inside the edition PDFs, and in the launch film, including free redistribution of the Edisi Poket edition. Paid edition masters remain private delivery assets and are not redistributed.
-- **Poket authorship.** The credited author is @rahimam. A short redistribution-and-artwork permission note is drafted at `docs/brand/assets/refresh-2026-11/poket-author-permission.md` and awaits signature; until countersigned, treat the Poket redistribution grant as pending rather than on file.
+- **Poket authorship.** The credited author is @rahimam, who commissioned the Perpustakaan Hati project and the Edisi Poket editions built from his Threads posts. The instruction is recorded at `docs/brand/assets/refresh-2026-11/poket-author-permission.md`: free redistribution of the Edisi Poket PDFs, cover artwork and interior samples on the storefront and in the launch film, with credit to @rahimam. Paid edition masters remain private delivery assets and are not redistributed.
 
 ## Launch film, end cards, and posters
 

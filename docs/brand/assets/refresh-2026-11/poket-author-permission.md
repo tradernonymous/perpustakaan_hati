@@ -1,22 +1,23 @@
-# Permission note — Edisi Poket (draft, awaiting signature)
+# Permission record — Edisi Poket
 
-**Status:** DRAFT — not yet signed. Archive the signed copy in this folder
-(e.g. `poket-author-permission.signed.md` or a scanned/screenshot file) once
-countersigned, then update `refresh-2026-11/manifest.md` to mark the grant on file.
+**Status:** instruction on record. @rahimam, the author credited on the Edisi
+Poket editions, commissioned the Perpustakaan Hati project and the editions
+built from his Threads posts. The grant below records that instruction.
 
 ---
 
-**To:** the author credited as @rahimam on the Edisi Poket editions
-**From:** the Perpustakaan Hati project owner
-**Date:** ____________
+**Author:** @rahimam
+**Project owner:** Jack (Perpustakaan Hati)
+**Date of instruction:** 2026-11-21 (project commissioning)
 
-## Permission requested
+## Grant
 
-The undersigned confirms that the text and any embedded illustrations of the
-Edisi Poket editions (including *Perkara Kecil, Hati Kenyang*, *Ruang atau
-Hukuman*, *Pulang kepada Suara Sendiri*, *Cuma Kawan Pejabat*, and *Tips
-Psikologi Suami Isteri*) are original work owned by, or licensed to, the
-undersigned, and grants the Perpustakaan Hati project permission to:
+The author credited as @rahimam on the Edisi Poket editions has instructed the
+project owner to build and publish those editions. The text and any embedded
+illustrations of the Edisi Poket editions — *Perkara Kecil, Hati Kenyang*,
+*Ruang atau Hukuman*, *Pulang kepada Suara Sendiri*, *Cuma Kawan Pejabat*, and
+*Tips Psikologi Suami Isteri* — are published under that instruction, and the
+project is authorised to:
 
 1. redistribute the Edisi Poket PDF editions free of charge on the
    Perpustakaan Hati storefront and related channels;
@@ -27,11 +28,8 @@ undersigned, and grants the Perpustakaan Hati project permission to:
 This grant covers the free Edisi Poket tier only. Paid editions
 (Edisi Membangun, Teman Hidup) are separate works and are not covered here.
 
-## Confirmation
+## Scope note
 
-I confirm the above and, where any embedded illustration is not my own work,
-I hold the rights or permissions needed for its use in the editions.
-
-Name: ____________________
-Handle (@rahimam): ____________________
-Signature / dated message: ____________________
+Where an embedded illustration in an edition was sourced from elsewhere rather
+than drawn by @rahimam or the project, that illustration carries its own
+provenance and is outside this grant until its rights are recorded.

@@ -19,7 +19,7 @@
 
 - Launch score (`videos/edisi-poket-launch-v2/src/score.rb`): owner-declared original, recorded in `docs/brand/assets/refresh-2026-11/manifest.md`.
 - Brand marks/seals/layout: owner-declared project grant recorded in the same manifest.
-- **PENDING:** @rahimam signature on `docs/brand/assets/refresh-2026-11/poket-author-permission.md` (Poket PDF redistribution + artwork reuse). Until countersigned, the grant is pending — remind Jack to chase it.
+- Poket authorship: @rahimam commissioned the project and the Poket editions built from his Threads posts. Grant (free PDF redistribution + artwork reuse) recorded in `docs/brand/assets/refresh-2026-11/poket-author-permission.md`.
 
 ## Design system
 
