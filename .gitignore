@@ -283,3 +283,7 @@ packages/brand-tools/fonts/source/
 .hallmark/before/
 .hallmark/before.json
 .hallmark/before.txt
+
+# Local runtime SQLite of apps/web when DATA_DIR is left at its default.
+# Tests always point DATA_DIR at a temp dir; only a stray local run lands here.
+/apps/web/data/

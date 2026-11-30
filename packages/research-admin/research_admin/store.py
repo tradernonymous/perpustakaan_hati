@@ -16,6 +16,7 @@ from cryptography.fernet import Fernet, InvalidToken
 
 VALID_JOB_KINDS = ("research", "drafts", "graph_sync", "watchlist", "keyword_search", "scheduled_publish")
 VALID_DRAFT_STATUSES = ("draft", "approved", "archived", "scheduled", "published")
+DRAFT_REVISION_LIMIT = 50
 
 
 def _safe_json_loads(raw: str | None, fallback):
@@ -193,6 +194,13 @@ class Store:
                     published_permalink TEXT NOT NULL DEFAULT '',
                     published_at TEXT NOT NULL DEFAULT ''
                 );
+                CREATE TABLE IF NOT EXISTS draft_revisions (
+                    id INTEGER PRIMARY KEY, draft_id INTEGER NOT NULL, revision INTEGER NOT NULL,
+                    title TEXT NOT NULL, content_json TEXT NOT NULL, format_meta_json TEXT NOT NULL DEFAULT '{}',
+                    status TEXT NOT NULL, scheduled_at TEXT NOT NULL DEFAULT '',
+                    changed_fields TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT '',
+                    restored_from INTEGER, created_at TEXT NOT NULL, UNIQUE(draft_id, revision)
+                );
                 CREATE TABLE IF NOT EXISTS audience (
                     id INTEGER PRIMARY KEY CHECK(id=1), followers_json TEXT NOT NULL,
                     following_json TEXT NOT NULL, imported_at TEXT NOT NULL
@@ -360,6 +368,13 @@ class Store:
                     ("published_permalink", "ALTER TABLE content_drafts ADD COLUMN published_permalink TEXT NOT NULL DEFAULT ''"),
                     ("published_at", "ALTER TABLE content_drafts ADD COLUMN published_at TEXT NOT NULL DEFAULT ''"),
                 ),
+            )
+            # Existing drafts predate version history: give each a revision-1 baseline
+            # so there is always something to restore to. Idempotent per draft.
+            db.execute(
+                "INSERT INTO draft_revisions(draft_id, revision, title, content_json, format_meta_json, status, scheduled_at, changed_fields, source, created_at) "
+                "SELECT d.id, 1, d.title, d.content_json, d.format_meta_json, d.status, d.scheduled_at, 'baseline snapshot', 'baseline', d.created_at "
+                "FROM content_drafts d WHERE NOT EXISTS (SELECT 1 FROM draft_revisions r WHERE r.draft_id = d.id)"
             )
 
     def health_check(self) -> dict:
@@ -537,6 +552,53 @@ class Store:
         item["starred"] = bool(item.get("starred", 0))
         return item
 
+    # -- draft version history ---------------------------------------------
+
+    @staticmethod
+    def _revision_changed(before: dict, after: dict) -> str:
+        """Short human-readable list of what changed between two draft snapshots."""
+        changes = []
+        if before["title"] != after["title"]:
+            changes.append("title")
+        if before["content"] != after["content"]:
+            changes.append("content")
+        if before["status"] != after["status"]:
+            changes.append(f'status {before["status"]} → {after["status"]}')
+        if before["scheduled_at"] != after["scheduled_at"]:
+            changes.append("schedule")
+        if before["format_meta"] != after["format_meta"]:
+            changes.append("format")
+        return ", ".join(changes)
+
+    @staticmethod
+    def _record_revision(db: sqlite3.Connection, draft: dict, *, source: str = "", restored_from: int | None = None, changes: str = "") -> int:
+        """Write a draft_revisions row; called inside the same transaction as the content change. Caller must verify the draft exists."""
+        row = db.execute("SELECT COALESCE(MAX(revision), 0) FROM draft_revisions WHERE draft_id = ?", (int(draft["id"]),)).fetchone()
+        revision = int(row[0]) + 1
+        db.execute(
+            "INSERT INTO draft_revisions(draft_id, revision, title, content_json, format_meta_json, status, scheduled_at, changed_fields, source, restored_from, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                int(draft["id"]),
+                revision,
+                draft["title"],
+                json.dumps(draft["content"], ensure_ascii=False),
+                json.dumps(draft.get("format_meta", {}) or {}, ensure_ascii=False),
+                draft["status"],
+                str(draft.get("scheduled_at", ""))[:60],
+                changes[:500],
+                str(source)[:60],
+                int(restored_from) if restored_from is not None else None,
+                datetime.now(UTC).isoformat(),
+            ),
+        )
+        db.execute(
+            "DELETE FROM draft_revisions WHERE draft_id = ? AND id NOT IN "
+            "(SELECT id FROM draft_revisions WHERE draft_id = ? ORDER BY revision DESC LIMIT ?)",
+            (int(draft["id"]), int(draft["id"]), DRAFT_REVISION_LIMIT),
+        )
+        return revision
+
     def save_drafts(self, items: list[dict], source_ids: list[int]) -> list[dict]:
         created = datetime.now(UTC).isoformat()
         saved = []
@@ -557,7 +619,7 @@ class Store:
                         json.dumps(format_meta, ensure_ascii=False),
                     ),
                 )
-                saved.append({
+                draft = {
                     "id": int(cursor.lastrowid),
                     **item,
                     "source_ids": cited_ids,
@@ -570,7 +632,9 @@ class Store:
                     "published_post_id": "",
                     "published_permalink": "",
                     "published_at": "",
-                })
+                }
+                self._record_revision(db, draft, source="create", changes="draft created")
+                saved.append(draft)
         return saved
 
     def list_drafts(self, *, status: str = "", limit: int = 100) -> list[dict]:
@@ -582,11 +646,17 @@ class Store:
                 rows = db.execute("SELECT * FROM content_drafts ORDER BY id DESC LIMIT ?", (min(max(int(limit), 1), 200),))
             return [self._draft_row(row) for row in rows]
 
-    def update_draft_status(self, draft_id: int, status: str) -> bool:
+    def update_draft_status(self, draft_id: int, status: str, *, source: str = "status") -> bool:
         if status not in VALID_DRAFT_STATUSES:
             return False
+        existing = self.get_draft(draft_id)
+        if not existing or existing["status"] == status:
+            return existing is not None
+        updated = {**existing, "status": status}
         with self._connect() as db, db:
             cursor = db.execute("UPDATE content_drafts SET status = ? WHERE id = ?", (status, draft_id))
+            if cursor.rowcount == 1:
+                self._record_revision(db, updated, source=source, changes=f'status {existing["status"]} → {status}')
             return cursor.rowcount == 1
 
     def get_draft(self, draft_id: int) -> dict | None:
@@ -595,7 +665,7 @@ class Store:
             row = db.execute("SELECT * FROM content_drafts WHERE id = ?", (int(draft_id),)).fetchone()
         return self._draft_row(row) if row else None
 
-    def update_draft_content(self, draft_id: int, *, title: str | None = None, content: dict | None = None, format_meta: dict | None = None) -> bool:
+    def update_draft_content(self, draft_id: int, *, title: str | None = None, content: dict | None = None, format_meta: dict | None = None, source: str = "edit") -> bool:
         existing = self.get_draft(draft_id)
         if not existing:
             return False
@@ -604,11 +674,15 @@ class Store:
             return False
         new_content = content if isinstance(content, dict) else existing["content"]
         new_meta = format_meta if isinstance(format_meta, dict) else existing.get("format_meta", {})
+        updated = {**existing, "title": new_title, "content": new_content, "format_meta": new_meta}
+        changes = self._revision_changed(existing, updated)
         with self._connect() as db, db:
             cursor = db.execute(
                 "UPDATE content_drafts SET title = ?, content_json = ?, format_meta_json = ? WHERE id = ?",
                 (new_title, json.dumps(new_content, ensure_ascii=False), json.dumps(new_meta, ensure_ascii=False), int(draft_id)),
             )
+            if cursor.rowcount == 1 and changes:
+                self._record_revision(db, updated, source=source, changes=changes)
             return cursor.rowcount == 1
 
     def toggle_draft_star(self, draft_id: int) -> bool | None:
@@ -636,12 +710,20 @@ class Store:
             )
             return cursor.rowcount == 1
 
-    def schedule_draft(self, draft_id: int, scheduled_at: str) -> bool:
+    def schedule_draft(self, draft_id: int, scheduled_at: str, *, source: str = "schedule") -> bool:
+        existing = self.get_draft(draft_id)
+        if not existing:
+            return False
+        when = str(scheduled_at)[:60]
+        updated = {**existing, "scheduled_at": when, "status": "scheduled"}
         with self._connect() as db, db:
             cursor = db.execute(
                 "UPDATE content_drafts SET scheduled_at = ?, status = 'scheduled' WHERE id = ?",
-                (str(scheduled_at)[:60], int(draft_id)),
+                (when, int(draft_id)),
             )
+            changes = self._revision_changed(existing, updated)
+            if cursor.rowcount == 1 and changes:
+                self._record_revision(db, updated, source=source, changes=changes)
             return cursor.rowcount == 1
 
     def list_due_scheduled_drafts(self, now_iso: str | None = None) -> list[dict]:
@@ -655,13 +737,73 @@ class Store:
             return [self._draft_row(row) for row in rows]
 
     def mark_draft_published(self, draft_id: int, *, post_id: str = "", permalink: str = "") -> bool:
+        existing = self.get_draft(draft_id)
+        if not existing:
+            return False
+        updated = {**existing, "status": "published"}
         published_at = datetime.now(UTC).isoformat()
         with self._connect() as db, db:
             cursor = db.execute(
                 "UPDATE content_drafts SET status = 'published', published_post_id = ?, published_permalink = ?, published_at = ? WHERE id = ?",
                 (str(post_id)[:80], str(permalink)[:500], published_at, int(draft_id)),
             )
+            if cursor.rowcount == 1 and existing["status"] != "published":
+                self._record_revision(db, updated, source="publish", changes=f'status {existing["status"]} → published')
             return cursor.rowcount == 1
+
+    def list_draft_revisions(self, draft_id: int, *, limit: int = DRAFT_REVISION_LIMIT) -> list[dict]:
+        with self._connect() as db:
+            db.row_factory = sqlite3.Row
+            rows = db.execute(
+                "SELECT revision, title, status, scheduled_at, changed_fields, source, restored_from, created_at "
+                "FROM draft_revisions WHERE draft_id = ? ORDER BY revision DESC LIMIT ?",
+                (int(draft_id), min(max(int(limit), 1), DRAFT_REVISION_LIMIT)),
+            )
+            return [dict(row) for row in rows]
+
+    def get_draft_revision(self, draft_id: int, revision: int) -> dict | None:
+        with self._connect() as db:
+            db.row_factory = sqlite3.Row
+            row = db.execute(
+                "SELECT * FROM draft_revisions WHERE draft_id = ? AND revision = ?",
+                (int(draft_id), int(revision)),
+            ).fetchone()
+        if not row:
+            return None
+        item = dict(row)
+        item["content"] = _safe_json_loads(item.pop("content_json"), {})
+        item["format_meta"] = _safe_json_loads(item.pop("format_meta_json", "{}"), {})
+        return item
+
+    def restore_draft_revision(self, draft_id: int, revision: int) -> dict | None:
+        """Write a NEW revision carrying the chosen snapshot; history is never rewritten."""
+        existing = self.get_draft(draft_id)
+        snapshot = self.get_draft_revision(draft_id, revision)
+        if not existing or not snapshot:
+            return None
+        updated = {
+            **existing,
+            "title": snapshot["title"],
+            "content": snapshot["content"],
+            "format_meta": snapshot["format_meta"],
+        }
+        with self._connect() as db, db:
+            cursor = db.execute(
+                "UPDATE content_drafts SET title = ?, content_json = ?, format_meta_json = ? WHERE id = ?",
+                (
+                    snapshot["title"],
+                    json.dumps(snapshot["content"], ensure_ascii=False),
+                    json.dumps(snapshot["format_meta"], ensure_ascii=False),
+                    int(draft_id),
+                ),
+            )
+            if cursor.rowcount != 1:
+                return None
+            changes = self._revision_changed(existing, updated)
+            new_revision = self._record_revision(
+                db, updated, source="restore", restored_from=int(revision), changes=changes or "restored snapshot"
+            )
+        return self.get_draft_revision(draft_id, new_revision)
 
     # -- follower import & graph audience ----------------------------------
 

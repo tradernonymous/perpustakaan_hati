@@ -4,6 +4,7 @@ import { openOrders, type Orders } from "./orders";
 import { openThreadsStore, type ThreadsStore } from "./threads-store";
 import { openSuratStore, type SuratStore } from "./surat-store";
 import { openBookingStore, type BookingStore } from "./booking-store";
+import { openConsentStore, type ConsentStore } from "./consent-store";
 
 let store: Store | null = null;
 
@@ -42,6 +43,14 @@ let booking: BookingStore | null = null;
 export function getBookingStore(): BookingStore {
   booking ??= openBookingStore(path.join(process.env.DATA_DIR ?? "./data", "booking.db"));
   return booking;
+}
+
+let consent: ConsentStore | null = null;
+
+/** Private Suara Pembaca consent queue, on the same persistent volume as the rest of the data. */
+export function getConsentStore(): ConsentStore {
+  consent ??= openConsentStore(path.join(process.env.DATA_DIR ?? "./data", "testimonial-consents.db"));
+  return consent;
 }
 
 /** Public base URL used in provider callbacks and redirects. */

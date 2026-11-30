@@ -83,6 +83,7 @@ class DashboardData:
     csp_nonce: str = ""
     calendar_mode: str = "week"
     calendar_date: str = ""
+    draft_revisions: dict[int, list[dict]] = field(default_factory=dict)
 
 
 def _e(value) -> str:
@@ -673,7 +674,37 @@ def _draft_edit_drawer(draft: dict, token: str) -> str:
     )
 
 
-def _draft_card(draft: dict, csrf: str = "", *, connected: bool = False) -> str:
+def _draft_history(draft: dict, revisions: list[dict], token: str) -> str:
+    """Version-history drawer for one draft: revision, timestamp, what changed, restore."""
+    did = int(draft["id"])
+    if not revisions:
+        return ""
+    rows = []
+    for idx, rev in enumerate(revisions):
+        revision = int(rev.get("revision", 0))
+        when = str(rev.get("created_at", ""))[:16].replace("T", " ")
+        changed = str(rev.get("changed_fields", "") or "content snapshot")
+        source = str(rev.get("source", "")).strip()
+        restored_from = rev.get("restored_from")
+        badge = f'<span class="tag">{_e(source)}</span>' if source else ""
+        restored = f'<span class="help">restored from r{_e(restored_from)}</span>' if restored_from else ""
+        # The newest revision mirrors the current draft; restoring it would be a no-op.
+        restore = (
+            ""
+            if idx == 0
+            else f'<form method="post" action="/content/drafts/{did}/revisions/{revision}/restore">{token}'
+            f'<button class="button ghost small">Restore</button></form>'
+        )
+        rows.append(
+            f'<div class="rev-row"><div><b>Revision {_e(revision)}</b> {badge} '
+            f'<span class="help">{_e(when)} · {_e(changed)}</span>{restored}</div>{restore}</div>'
+        )
+    return (
+        f'<details class="edit-drawer history-drawer"><summary class="text-link">Version history ({len(revisions)})</summary>'
+        f'<div class="rev-list">{"".join(rows)}</div></details>'
+    )
+
+def _draft_card(draft: dict, csrf: str = "", *, connected: bool = False, revisions: list[dict] | None = None) -> str:
     labels = {"threads_post": "Threads post", "ebook_outline": "eBook outline", "design_brief": "Design brief"}
     statuses = {"draft": "Needs review", "approved": "Approved", "scheduled": "Scheduled", "published": "Published", "archived": "Archived"}
     did = int(draft["id"])
@@ -729,6 +760,7 @@ def _draft_card(draft: dict, csrf: str = "", *, connected: bool = False) -> str:
       <p class="muted small-copy">Grounded in insight {evidence or "none"} · {_e(draft.get("created_at", "")[:10])}</p>
       <div class="actions">{actions}</div>{rewrites}{sched_form}
       {_draft_edit_drawer(draft, token)}
+      {_draft_history(draft, revisions or [], token)}
     </article>'''
 
 
@@ -1099,7 +1131,7 @@ def render_dashboard(data: DashboardData, *, logout_action: str = "") -> str:
             f'</span><b>{a["evidence_count"]}</b></a>'
             for a in audiences[:4]
         ) or '<p class="muted">Run research to find recurring themes.</p>'
-        latest_drafts = "".join(_draft_card(d, csrf, connected=is_connected) for d in drafts[:2]) or '<div class="empty">Turn a few saved insights into a post, ebook outline, or design brief.</div>'
+        latest_drafts = "".join(_draft_card(d, csrf, connected=is_connected, revisions=data.draft_revisions.get(int(d["id"]), [])) for d in drafts[:2]) or '<div class="empty">Turn a few saved insights into a post, ebook outline, or design brief.</div>'
         recent_evidence = "".join(_insight_card(item, follow=follow_index.tag(item.get("source_url")), engager=follow_index.engager(item.get("source_url"))) for item in insights[:3]) or '<div class="empty">No evidence saved yet. Start with a bounded sample of the authorized Threads account.</div>'
         connect_link = (
             '<a class="button" href="/auth/start">connect Threads →</a>'
@@ -1221,7 +1253,7 @@ def render_dashboard(data: DashboardData, *, logout_action: str = "") -> str:
     elif view == "publications":
         content = _publication_workspace(data.publications, csrf_input)
     elif view == "library":
-        draft_cards = "".join(_draft_card(d, csrf, connected=is_connected) for d in drafts) or '<div class="empty">No drafts yet. Select evidence in Research or open the Content Studio.</div>'
+        draft_cards = "".join(_draft_card(d, csrf, connected=is_connected, revisions=data.draft_revisions.get(int(d["id"]), [])) for d in drafts) or '<div class="empty">No drafts yet. Select evidence in Research or open the Content Studio.</div>'
         content = f'''<div class="page-head"><div><p class="eyebrow">04 · REVIEW &amp; REUSE</p><h1>Draft library</h1><p class="lead">Review, edit inline, rewrite tone, preview Daylight Grove Quote Cards, export Markdown, or publish approved Threads posts.</p></div><div class="actions"><a class="button ghost small" href="/content/export/publish-pack?format=md">Publish Pack (.md)</a><a class="button" href="/?view=studio">New evidence-led drafts →</a></div></div><div class="filter-pills"><a class="{"selected" if not status_filter else ""}" href="/?view=library">All</a><a class="{"selected" if status_filter == "draft" else ""}" href="/?view=library&amp;status=draft">Needs review</a><a class="{"selected" if status_filter == "approved" else ""}" href="/?view=library&amp;status=approved">Approved</a><a class="{"selected" if status_filter == "scheduled" else ""}" href="/?view=library&amp;status=scheduled">Scheduled</a><a class="{"selected" if status_filter == "published" else ""}" href="/?view=library&amp;status=published">Published</a><a class="{"selected" if status_filter == "archived" else ""}" href="/?view=library&amp;status=archived">Archived</a></div><div class="draft-grid">{draft_cards}</div>'''
     elif view == "calendar":
         content = _render_calendar_view(data)
@@ -1296,6 +1328,12 @@ def render_dashboard(data: DashboardData, *, logout_action: str = "") -> str:
 .edit-drawer summary{{cursor:pointer;list-style:none}}
 .edit-form{{display:grid;gap:10px;margin-top:10px}}
 .edit-form textarea{{min-height:80px;border:1px solid var(--line);border-radius:8px;background:{SOFT};color:var(--ink);padding:8px 10px;width:100%}}
+.history-drawer .rev-list{{display:grid;gap:0;margin-top:8px}}
+.rev-row{{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #1b3426;font-size:12px}}
+.rev-row:first-child{{border-top:none}}
+.rev-row b{{font-weight:650}}
+.rev-row .tag{{margin:0 6px;font-size:9px}}
+.rev-row form{{flex-shrink:0}}
 .import-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px;align-items:end}}
 .file-field{{display:grid;gap:6px;font-size:12px;font-weight:650}}
 .file-field input{{min-height:42px;border:1px dashed var(--line);border-radius:8px;background:{SOFT};color:var(--muted);padding:9px 10px;width:100%;font-size:12px;font-weight:400}}

@@ -34,6 +34,7 @@ export function AdminPanel({ threads }: { threads: ThreadsState }) {
           <h2 style={{ margin: "0 0 12px", font: "600 20px/1.3 Georgia, serif" }}>Tindakan</h2>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
             <Button label="Eksport pelanggan (CSV)" href="/admin/subscribers" />
+            <Button label="Garis persetujuan Suara Pembaca" variant="secondary" href="/admin/consent" />
             <Button
               label={threads.connected ? "Sambung semula Threads" : "Sambung Threads"}
               variant="secondary"
