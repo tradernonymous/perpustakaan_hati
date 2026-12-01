@@ -116,9 +116,9 @@ describe("editorial grove layer", () => {
 });
 
 describe("refinements: A4 covers, comparison table, and hero plinth", () => {
-  it("keeps chapter artwork and sends readers to the private Poket shelf", () => {
+  it("keeps chapter artwork and sends readers to the Poket checkout", () => {
     const html = renderToStaticMarkup(<ChapterPreview />);
-    expect(html).toContain('href="/pustaka"');
+    expect(html).toContain('href="/beli/poket"');
     expect(html).toContain('width="560"');
     expect(html).toContain('height="792"');
     for (const cover of EBOOK_COVERS) {
