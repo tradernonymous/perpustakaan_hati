@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
-type Props = { product: "membangun" | "teman-hidup"; name: string; priceLabel: string; priceSen: number; bump: { label: string; priceSen: number } | null };
+type Props = { product: "poket" | "membangun" | "teman-hidup"; name: string; priceLabel: string; priceSen: number; bump: { label: string; priceSen: number } | null };
 
 const rm = (sen: number) => `RM ${(sen / 100).toFixed(2)}`;
 

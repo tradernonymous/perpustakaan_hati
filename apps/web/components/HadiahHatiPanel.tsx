@@ -52,7 +52,7 @@ export function HadiahHatiPanel({ voucherRm, freeCardUnlock }: { voucherRm: numb
       <div className="rounded-lg border border-line bg-surface-soft p-4 text-sm text-fg">
         <p className="font-medium text-fg">Cara kumpul penyertaan:</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Muat turun Edisi Poket percuma (1 penyertaan).</li>
+          <li>Beli Edisi Poket (1 penyertaan).</li>
           <li>Kongsi keputusan Cermin Pasangan atau Kad Jujur Hati di Threads (1 penyertaan).</li>
           <li>Jemput rakan guna kod rujukan peribadi kamu (1 penyertaan bagi setiap rakan).</li>
         </ul>

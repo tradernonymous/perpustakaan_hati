@@ -33,7 +33,7 @@ export function OrganizationSchema() {
     },
     image: `${url}/brand/og-image.png`,
     description:
-      "Bahan bacaan psikologi hubungan dalam Bahasa Melayu oleh Rahimam. Mulakan dengan Edisi Poket, percuma.",
+      "Bahan bacaan psikologi hubungan dalam Bahasa Melayu oleh Rahimam. Mulakan dengan Edisi Poket, RM 9.",
     author,
     founder: author,
     sameAs: ["https://www.threads.net/@rahimam"],
@@ -46,7 +46,7 @@ export function OrganizationSchema() {
     name: "Perpustakaan Hati",
     url,
     description:
-      "Bahan bacaan psikologi hubungan dalam Bahasa Melayu oleh Rahimam. Mulakan dengan Edisi Poket, percuma.",
+      "Bahan bacaan psikologi hubungan dalam Bahasa Melayu oleh Rahimam. Mulakan dengan Edisi Poket, RM 9.",
     inLanguage: "ms-MY",
     publisher: { "@id": `${url}/#organization` },
     author,

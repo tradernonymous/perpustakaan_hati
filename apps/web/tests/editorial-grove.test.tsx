@@ -26,11 +26,11 @@ const tokens = readFileSync(path.join(import.meta.dirname, "../styles/design-tok
 
 describe("editorial grove hero", () => {
 
-  it("still offers the free edition and the edition list", () => {
+  it("still offers the free read and the buy CTA", () => {
     const html = renderToStaticMarkup(<Hero />);
     expect(html).toContain('id="percuma"');
-    expect(html).toContain('id="lib-email"');
-    expect(html).toContain('href="#edisi"');
+    expect(html).toContain('href="/beli/poket"');
+    expect(html).toContain('href="#percuma"');
   });
 });
 

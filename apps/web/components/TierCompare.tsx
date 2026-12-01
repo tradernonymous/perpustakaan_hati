@@ -110,8 +110,8 @@ export function TierCompare() {
     id: tier.id,
     name: tier.name,
     cover: tier.cover,
-    price: tier.id === "poket" ? "Percuma" : formatRM(priceSen(tier.id)),
-    href: tier.id === "poket" ? "#percuma" : `/beli/${tier.id}`,
+    price: formatRM(priceSen(tier.id)),
+    href: `/beli/${tier.id}`,
   }));
   const rows = COMPARE_ROWS.map((row) => ({
     label: row.feature,
@@ -130,7 +130,7 @@ export function TierCompare() {
             <p className="font-display text-lg">{edition.name}</p>
             <p className="text-fg-healing">{edition.price}</p>
             <PsycheBadge id={TIER_PSYCHE[edition.id]} tier={edition.id} className="mx-auto mt-1" />
-            <a className="btn-ghost min-h-tap" href={edition.href}>{edition.id === "poket" ? "Dapatkan percuma" : "Lihat edisi"}</a>
+            <a className="btn-ghost min-h-tap" href={edition.href}>Lihat edisi</a>
           </li>
         ))}
       </ul>
@@ -202,15 +202,14 @@ export function TierCompare() {
               Pilih edisi yang sesuai dengan fasa kamu sekarang.
             </th>
             {TIERS.map((t) => {
-              const free = t.id === "poket";
               const featured = t.id === "membangun";
               return (
                 <td key={t.id} data-tier={t.id} className={featured ? "ph-compare-featured" : ""}>
                   <a
-                    href={free ? "#percuma" : `/beli/${t.id}`}
-                    className={`${free || featured ? "ph-cta" : "btn-ghost"} min-h-tap w-full justify-center px-3 py-2 text-xs`}
+                    href={`/beli/${t.id}`}
+                    className={`${featured ? "ph-cta" : "btn-ghost"} min-h-tap w-full justify-center px-3 py-2 text-xs`}
                   >
-                    {free ? "Dapatkan percuma" : `Beli ${t.name}`}
+                    {`Beli ${t.name}`}
                   </a>
                 </td>
               );

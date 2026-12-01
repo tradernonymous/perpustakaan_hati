@@ -57,7 +57,7 @@ export function OptInForm() {
       });
       if (res.ok) {
         setStatus("success");
-        setMessage("Terima kasih. Kami akan hubungi kamu apabila Edisi Poket sedia.");
+        setMessage("Terima kasih. Kami akan hubungi kamu apabila ada berita Edisi Poket.");
         return;
       }
       const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -113,14 +113,14 @@ export function OptInForm() {
           onChange={() => clearError("consent")}
         />
         <span>
-          Saya setuju e-mel/nombor saya disimpan untuk menghantar Edisi Poket dan kemas kini
-          Perpustakaan Hati, mengikut notis privasi PDPA. Saya boleh berhenti bila-bila masa.
+          Saya setuju e-mel/nombor saya disimpan untuk menerima berita Edisi Poket
+          dan kemas kini Perpustakaan Hati, mengikut notis privasi PDPA. Saya boleh berhenti bila-bila masa.
           <span id="optin-consent-error" role="alert" className="mt-1 block text-danger">{errors.consent}</span>
         </span>
       </label>
 
       <button type="submit" disabled={status === "submitting" || status === "success"} className="ph-cta min-h-cta-mobile items-center justify-center disabled:opacity-60">
-        {status === "submitting" ? "Menghantar..." : status === "success" ? "Sudah didaftarkan" : "Dapatkan Edisi Poket"}
+        {status === "submitting" ? "Menghantar..." : status === "success" ? "Sudah didaftarkan" : "Hantar berita Edisi Poket"}
       </button>
 
       <p aria-live="polite" role="status" className={status === "error" ? "text-danger" : "font-medium text-fg-healing"}>
@@ -129,7 +129,7 @@ export function OptInForm() {
 
       {status === "success" && (
         <div className="rounded border border-line bg-surface-soft p-4 text-sm text-fg">
-          <p className="font-semibold text-fg">Buka Pustaka Saya dan sahkan e-mel untuk memuat turun buku percuma:</p>
+          <p className="font-semibold text-fg">Buka Pustaka Saya untuk koleksi dan buku yang kamu beli:</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <a
               href="/pustaka"

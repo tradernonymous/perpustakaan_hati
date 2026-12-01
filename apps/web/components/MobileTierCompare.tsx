@@ -59,9 +59,9 @@ export function MobileTierCompare({ editions, rows }: { editions: Edition[]; row
       {visibleRows.length === 0 && <p role="status" className="px-3 text-center text-sm text-fg-muted">Tiada perbezaan untuk dua edisi ini.</p>}
       <div className="mt-3 grid grid-cols-2 gap-2.5">
         {chosen.map((edition) => (
-          <a key={edition.id} href={edition.href} aria-label={edition.id === "poket" ? "Dapatkan Edisi Poket percuma" : `Lihat ${edition.name}`}
+          <a key={edition.id} href={edition.href} aria-label={`Lihat ${edition.name}`}
             className="btn-ghost min-w-0 px-2 py-2 text-center text-sm leading-snug">
-            {edition.id === "poket" ? "Dapatkan percuma" : "Lihat edisi"}
+            Lihat edisi
           </a>
         ))}
       </div>

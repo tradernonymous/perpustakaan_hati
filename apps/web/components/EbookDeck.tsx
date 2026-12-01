@@ -7,7 +7,7 @@ import { PsycheBadge } from "./PsycheIcon";
 import { TIER_PSYCHE } from "@/src/psyche";
 
 const LAUNCH_NOTE: Record<string, string> = {
-  poket: "Percuma sepenuhnya",
+  poket: "Harga pelancaran sekarang: RM 9.00",
   membangun: "Harga pelancaran sekarang: RM 29.00",
   "teman-hidup": "Harga pelancaran sekarang: RM 79.00",
 };
@@ -105,11 +105,11 @@ export function EbookDeck() {
                     {t.price}
                   </span>
                   <a
-                    href={t.id === "poket" ? "#percuma" : `/beli/${t.id}`}
+                    href={`/beli/${t.id}`}
                     tabIndex={active ? 0 : -1}
                     className="ph-cta absolute inset-x-0 bottom-0 my-3 inline-flex min-h-tap items-center justify-center"
                   >
-                    {t.id === "poket" ? "Dapatkan percuma" : `Beli ${t.name}`}
+                    {`Beli ${t.name}`}
                   </a>
                 </div>
               );

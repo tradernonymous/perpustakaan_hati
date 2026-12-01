@@ -2,13 +2,13 @@ import { getTipsBookmark } from "@/src/server/reader-bookmark";
 import { TIPS_PATH, tipsPage } from "@/src/tips";
 
 import type { Metadata } from "next";
-import { ReaderSignup } from "@/components/ReaderSignup";
+import { LibraryLogin } from "@/components/LibraryLogin";
 import { PageShell } from "@/components/PageShell";
 import { getOrders } from "@/src/server/instance";
 import { redirect } from "next/navigation";
 import { activeReader } from "@/src/server/reader-session";
 import { listPocketBooks } from "@/src/server/poket-books";
-import { libraryForEmail } from "@/src/server/library";
+import { libraryForEmail, ownsProduct } from "@/src/server/library";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Pustaka Saya | Perpustakaan Hati", robots: { index: false }, referrer: "no-referrer" };
@@ -22,15 +22,16 @@ export default async function Pustaka({ searchParams }: { searchParams: Promise<
 
   if (!lib) {
     return (
-      <PageShell title="Pustaka Saya" intro="Daftar dengan e-mel untuk membuka koleksi Poket percuma dan buku yang kamu beli.">
+      <PageShell title="Pustaka Saya" intro="Log masuk untuk membuka koleksi dan buku yang kamu beli.">
         {expired && <p className="mb-6 text-center text-danger">Pautan sudah tamat atau tidak sah. Minta yang baharu di bawah.</p>}
         {google && <p className="mx-auto mb-4 max-w-reading text-sm">Untuk masuk, buka laman ini dalam pelayar telefon kamu atau minta pautan melalui e-mel.</p>}
-        <ReaderSignup returnPage={returnPage} />
+        <LibraryLogin returnPage={returnPage} />
       </PageShell>
     );
   }
   const bookmark = getTipsBookmark(lib.email);
-  const poketBooks = await listPocketBooks();
+  const ownsPoket = ownsProduct(lib.email, "poket", getOrders());
+  const poketBooks = ownsPoket ? await listPocketBooks() : [];
   return (
     <PageShell title="Pustaka Saya" intro={`Untuk ${lib.email}`}>
       <section className="ph-card mx-auto mb-8 grid max-w-reading gap-3 p-4" aria-labelledby="pustaka-bacaan">
@@ -44,21 +45,23 @@ export default async function Pustaka({ searchParams }: { searchParams: Promise<
           </form>}
         </div>
       </section>
-      <section className="mx-auto mb-8 max-w-reading" aria-labelledby="pustaka-poket">
-        <h2 id="pustaka-poket" className="mb-3 font-display text-2xl">Koleksi Poket percuma</h2>
-        <ul className="grid gap-2">
-          {poketBooks.map((book) => (
-            <li key={book.slug} className="ph-card flex flex-wrap items-center justify-between gap-2 p-3">
-              <span>{book.title}</span>
-              {book.available ? (
-                <a href={`/api/pustaka/poket/${book.slug}`} className="btn-ghost min-h-tap">Muat turun PDF</a>
-              ) : (
-                <span className="text-sm text-fg-muted">Segera hadir</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+      {ownsPoket && (
+        <section className="mx-auto mb-8 max-w-reading" aria-labelledby="pustaka-poket">
+          <h2 id="pustaka-poket" className="mb-3 font-display text-2xl">Koleksi Edisi Poket</h2>
+          <ul className="grid gap-2">
+            {poketBooks.map((book) => (
+              <li key={book.slug} className="ph-card flex flex-wrap items-center justify-between gap-2 p-3">
+                <span>{book.title}</span>
+                {book.available ? (
+                  <a href={`/api/pustaka/poket/${book.slug}`} className="btn-ghost min-h-tap">Muat turun PDF</a>
+                ) : (
+                  <span className="text-sm text-fg-muted">Segera hadir</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <h2 className="mx-auto mb-3 max-w-reading font-display text-2xl">Pembelian</h2>
       {lib.items.length === 0 ? (
         <p className="text-center">Belum ada pembelian.</p>

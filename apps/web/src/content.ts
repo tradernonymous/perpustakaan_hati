@@ -20,11 +20,12 @@ export const TIERS: Tier[] = [
   {
     id: "poket",
     name: "Edisi Poket",
-    price: "Percuma",
+    price: "RM 9",
     size: "15 hingga 25 muka surat",
     tone: "green",
     subcopy: "Ringkas, menyentuh, mudah dibawa.",
     includes: [
+      "Akses seumur hidup: semua PDF Edisi Poket dan kemas kini",
       "Kad Refleksi: Red Flag, Green Flag, Luka Hati, Corak Attach",
       "Ceklis Pencetus Attach (10 soalan)",
       "7 Hari Reset, 60 saat sehari",
@@ -132,14 +133,14 @@ export const NAV = [
 ] as const;
 
 export const STEPS = [
-  { no: 1, title: "Ambil Edisi Poket", text: "Percuma. Tinggalkan e-mel atau nombor WhatsApp, kami hantar bila sedia." },
+  { no: 1, title: "Beli Edisi Poket", text: "RM 9 sekali bayar. Akses seumur hidup kepada PDF Edisi Poket dan kemas kininya." },
   { no: 2, title: "Baca 60 saat sehari", text: "Kad refleksi dan 7 Hari Reset yang muat dalam masa menunggu bas atau train." },
   { no: 3, title: "Naik bila bersedia", text: "Edisi Membangun dan Teman Hidup ada bila kamu mahu pergi lebih dalam." },
 ] as const;
 
 export const FAQS = [
-  { q: "Betul ke Edisi Poket percuma?", a: "Ya, percuma. Kami cuma perlukan e-mel atau nombor WhatsApp supaya boleh hantar bukunya kepada kamu." },
-  { q: "Bila saya terima Edisi Poket?", a: "Kami hantar melalui e-mel atau WhatsApp sebaik sahaja bukunya sedia. Kamu tidak perlu buat apa-apa lagi." },
+  { q: "Berapa harga Edisi Poket?", a: "RM 9 untuk akses seumur hidup. Beli sekali, dapat semua PDF Edisi Poket dan kemas kininya, untuk muat turun dan bacaan di web." },
+  { q: "Bila saya terima Edisi Poket?", a: "Sebaik sahaja pembayaran berjaya, pautan muat turun dihantar ke e-mel (dan WhatsApp jika diisi). Kamu juga boleh muat turun semula di Pustaka Saya." },
   { q: "Bagaimana saya bayar dan bila saya terima buku?", a: "Bayar dengan FPX, DuitNow QR atau kad. Sebaik sahaja pembayaran berjaya, pautan muat turun dihantar ke e-mel (dan WhatsApp jika diisi) dalam beberapa saat. Kamu juga boleh muat turun semula di Pustaka Saya." },
   { q: "Adakah buku ini pengganti kaunseling?", a: "Tidak. Ini bahan pendidikan dan renungan diri. Jika kamu perlu bercakap dengan seseorang sekarang, hubungi Talian HEAL 15555 atau Befrienders." },
   { q: "Bagaimana data saya dijaga?", a: "E-mel dan nombor WhatsApp disimpan di bawah PDPA Malaysia, tidak dikongsi dengan pihak lain, dan boleh dipadam atas permintaan." },

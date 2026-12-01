@@ -49,8 +49,8 @@ describe("research export import and storefront card", () => {
     expect(html).toContain(item.title);
     expect(html).toContain(item.summary);
     expect(html).toContain('href="/#bab"');
-    expect(html).toContain('href="#percuma"');
-    expect(html).toContain("Percuma");
+    expect(html).toContain('href="/beli/poket"');
+    expect(html).toContain("Beli Edisi Poket");
     expect(html).toContain('href="/beli/membangun"');
     expect(html).toContain('href="/beli/teman-hidup"');
   });

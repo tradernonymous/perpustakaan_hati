@@ -1,4 +1,4 @@
-import { PRODUCTS } from "../catalog";
+import { PRODUCTS, type ProductId } from "../catalog";
 import type { Env } from "../env";
 import { downloadLinks } from "./fulfil";
 import { loginEmailText } from "./messages";
@@ -29,6 +29,11 @@ export async function requestLoginLink(email: string, d: Deps): Promise<boolean>
 }
 
 export type Library = { email: string; items: { name: string; url: string; orderRef: string }[] };
+
+/** True when the address has a paid order containing the product. */
+export function ownsProduct(email: string, product: ProductId, orders: Orders): boolean {
+  return orders.listPaidByEmail(email).some((order) => order.items.includes(product));
+}
 
 export function libraryFor(token: string, d: Pick<Deps, "orders" | "env">): Library | null {
   const secret = d.env.DOWNLOAD_SECRET;

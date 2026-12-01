@@ -29,8 +29,8 @@ export function StickyCta() {
       aria-hidden={hidden || undefined}
       className="ph-sticky-cta fixed inset-x-0 bottom-0 z-sticky border-t border-line bg-surface px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 md:hidden"
     >
-      <a href="#percuma" tabIndex={hidden ? -1 : undefined} className="ph-cta mx-auto flex min-h-tap w-full max-w-xs justify-center px-3 py-2 text-center text-sm">
-        Edisi Poket percuma
+      <a href="/beli/poket" tabIndex={hidden ? -1 : undefined} className="ph-cta mx-auto flex min-h-tap w-full max-w-xs justify-center px-3 py-2 text-center text-sm">
+        Beli Edisi Poket · RM 9
       </a>
     </div>
   );

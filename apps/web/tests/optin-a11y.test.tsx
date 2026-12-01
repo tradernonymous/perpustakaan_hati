@@ -27,14 +27,14 @@ describe("OptInForm accessibility", () => {
 
   it("rejects an empty submit without calling the API", async () => {
     render(<OptInForm />);
-    fireEvent.submit(screen.getByRole("button", { name: /dapatkan edisi poket/i }).closest("form")!);
+    fireEvent.submit(screen.getByRole("button", { name: /hantar berita edisi poket/i }).closest("form")!);
     expect(await screen.findByText(/masukkan e-mel/i)).toBeTruthy();
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it("marks the field invalid and moves focus to it", async () => {
     render(<OptInForm />);
-    fireEvent.submit(screen.getByRole("button", { name: /dapatkan edisi poket/i }).closest("form")!);
+    fireEvent.submit(screen.getByRole("button", { name: /hantar berita edisi poket/i }).closest("form")!);
     const email = screen.getByLabelText(/^e-mel$/i);
     expect(email.getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(email);
@@ -42,7 +42,7 @@ describe("OptInForm accessibility", () => {
 
   it("clears the error once a valid address is typed", async () => {
     render(<OptInForm />);
-    const form = screen.getByRole("button", { name: /dapatkan edisi poket/i }).closest("form")!;
+    const form = screen.getByRole("button", { name: /hantar berita edisi poket/i }).closest("form")!;
     fireEvent.submit(form);
     const email = screen.getByLabelText(/^e-mel$/i);
     fireEvent.change(email, { target: { value: "nama@contoh.com" } });
