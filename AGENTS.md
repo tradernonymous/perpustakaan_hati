@@ -39,6 +39,7 @@
 ## Deploy & app roots (Railway)
 
 - Railway auto-deploys on every push/merge to `main` — no manual deploy step. Each service builds from its own Dockerfile/`railway.json`.
+- **Writing files to the `web` volume** (`/data`, e.g. paid PDFs into `/data/assets/`): pipe over `railway ssh` — `cat file.pdf | railway ssh --service web "cat > /data/assets/file.pdf"`, then verify with `md5sum` on both ends. `railway run` only injects env vars locally (it cannot touch the remote volume) and neither the CLI nor the MCP has a volume-file upload tool. The CLI is logged in as `printezy247`.
 - **Storefront web app** (Next.js, service `web`) → repo root `apps/web` · serves https://perpustakaanhati.biz.
 - **Research-admin web app** (Python, service `perpustakaan_hati`) → repo root `packages/research-admin` · serves https://perpustakaanhati-production.up.railway.app.
 - Both healthcheck at `/healthz`; both `ON_FAILURE` restart with 5 retries.
