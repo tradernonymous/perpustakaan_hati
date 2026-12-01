@@ -12,8 +12,8 @@ export function ChapterPreview() {
   return (
     <div className="mx-auto flex max-w-grid flex-col gap-6">
       <div className="ph-card flex flex-wrap items-center justify-between gap-3 p-4">
-        <p className="text-sm text-fg-muted">Koleksi PDF Edisi Poket tersedia di Pustaka Saya selepas daftar.</p>
-        <a href="/pustaka" className="btn-ghost min-h-tap">Buka koleksi Edisi Poket</a>
+        <p className="text-sm text-fg-muted">Koleksi PDF Edisi Poket tersedia di Pustaka Saya selepas pembelian.</p>
+        <a href="/beli/poket" className="btn-ghost min-h-tap">Beli Edisi Poket</a>
       </div>
       <div className="ph-chapter-grid">
         {CHAPTERS.map((c, i) => {
