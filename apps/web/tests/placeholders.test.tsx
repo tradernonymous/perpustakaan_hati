@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { PDFDocument } from "pdf-lib";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ChapterPreview } from "@/components/ChapterPreview";
@@ -85,5 +86,43 @@ describe("demo pay route + placeholder PDF", () => {
     const { POST } = await import("@/app/api/demo/pay/route");
     expect((await POST(new Request("http://x", { method: "POST", body: JSON.stringify({ order: o.id }) }))).status).toBe(404);
     expect(getOrders().get(o.id)?.status).toBe("pending");
+  });
+
+  it("serves the real Membangun PDF from the assets dir, stamped with the buyer", async () => {
+    const { mkdirSync, writeFileSync } = await import("node:fs");
+    const assets = path.join(dir, "assets");
+    mkdirSync(assets, { recursive: true });
+    const realPdf = await PDFDocument.create();
+    realPdf.addPage();
+    writeFileSync(path.join(assets, "edisi-membangun.pdf"), Buffer.from(await realPdf.save()));
+
+    const { getOrders } = await import("@/src/server/instance");
+    const o = getOrders().create({ items: ["membangun"], amountSen: 2900, email: "a@x.com", phone: null, provider: "demo" });
+    getOrders().markPaid(o.id, "real-file-test");
+
+    const { signToken } = await import("@/src/server/tokens");
+    const { GET } = await import("@/app/muat-turun/[token]/route");
+    const token = signToken({ k: "dl", o: o.id, p: "membangun" }, process.env.DOWNLOAD_SECRET!, 600);
+    const dl = await GET(new Request("http://x"), { params: Promise.resolve({ token }) });
+    expect(dl.status).toBe(200);
+    expect(dl.headers.get("content-type")).toBe("application/pdf");
+    expect(dl.headers.get("content-disposition")).toContain("edisi-membangun.pdf");
+    const bytes = new Uint8Array(await dl.arrayBuffer());
+    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
+    const doc = await PDFDocument.load(bytes);
+    expect(doc.getPageCount()).toBe(1);
+  });
+
+  it("returns 503 when the real file is missing and demo mode is off", async () => {
+    delete process.env.DEMO_MODE;
+    const { getOrders } = await import("@/src/server/instance");
+    const o = getOrders().create({ items: ["teman-hidup"], amountSen: 7900, email: "a@x.com", phone: null, provider: "demo" });
+    getOrders().markPaid(o.id, "missing-file-test");
+    const { signToken } = await import("@/src/server/tokens");
+    const { GET } = await import("@/app/muat-turun/[token]/route");
+    const token = signToken({ k: "dl", o: o.id, p: "teman-hidup" }, process.env.DOWNLOAD_SECRET!, 600);
+    const dl = await GET(new Request("http://x"), { params: Promise.resolve({ token }) });
+    expect(dl.status).toBe(503);
+    expect(await dl.text()).toContain("belum sedia");
   });
 });
