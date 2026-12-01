@@ -56,9 +56,9 @@ describe("EbookDeck (free ebook preview)", () => {
     expect(html).toContain("Teman Hidup");
   });
 
-  it("gives the free tier the opt-in CTA and paid tiers the checkout CTA", () => {
+  it("gives every tier the checkout CTA", () => {
     const html = renderToStaticMarkup(<EbookDeck />);
-    expect(html).toContain('href="#percuma"');
+    expect(html).toContain('href="/beli/poket"');
     expect(html).toContain('href="/beli/membangun"');
     expect(html).toContain('href="/beli/teman-hidup"');
   });

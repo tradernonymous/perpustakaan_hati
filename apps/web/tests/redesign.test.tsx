@@ -36,17 +36,17 @@ describe("flow", () => {
     const html = renderToStaticMarkup(<HowItWorks />);
     for (const s of STEPS) expect(html).toContain(s.title);
   });
-  it("each tier has one clear CTA: free goes to the opt-in, paid goes to checkout", () => {
+  it("each tier has one clear CTA to its checkout", () => {
     const html = renderToStaticMarkup(<TierCompare />);
-    expect(html).toContain('href="#percuma"');
+    expect(html).toContain('href="/beli/poket"');
     expect(html).toContain('href="/beli/membangun"');
     expect(html).toContain('href="/beli/teman-hidup"');
   });
-  it("hero has an inline opt-in as primary action and a link to the editions", () => {
+  it("hero has a buy CTA as primary action and a link to the free read", () => {
     const html = renderToStaticMarkup(<Hero />);
+    expect(html).toContain('href="/beli/poket"');
     expect(html).toContain('id="percuma"');
-    expect(html).toContain('id="lib-email"');
-    expect(html).toContain('href="#edisi"');
+    expect(html).toContain('href="#percuma"');
   });
 });
 

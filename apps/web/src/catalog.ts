@@ -1,11 +1,12 @@
 import type { Env } from "./env";
 // Sellable products. The public site shows price ranges; the exact amount charged
 // comes from env (in sen) so Jack can set it without a code change.
-export type ProductId = "membangun" | "teman-hidup";
+export type ProductId = "poket" | "membangun" | "teman-hidup";
 
 export type Product = { id: ProductId; name: string; envKey: string; defaultSen: number; file: string };
 
 export const PRODUCTS: Record<ProductId, Product> = {
+  poket: { id: "poket", name: "Edisi Poket", envKey: "PRICE_POKET_SEN", defaultSen: 900, file: "edisi-poket.pdf" },
   membangun: { id: "membangun", name: "Edisi Membangun", envKey: "PRICE_MEMBANGUN_SEN", defaultSen: 2900, file: "edisi-membangun.pdf" },
   "teman-hidup": { id: "teman-hidup", name: "Teman Hidup", envKey: "PRICE_TEMAN_HIDUP_SEN", defaultSen: 7900, file: "teman-hidup.pdf" },
 };

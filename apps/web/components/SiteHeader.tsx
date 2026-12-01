@@ -53,7 +53,7 @@ export function SiteHeader({ base = "" }: { base?: string }) {
           <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))} className="ph-kbd-hint ml-2" aria-label="Lompat ke bahagian atau halaman (Ctrl atau Cmd + K)">
             <span>Lompat ke</span><kbd aria-hidden="true">Ctrl K</kbd>
           </button>
-          <a href={`${base}#percuma`} className="ph-cta ml-3 min-h-tap text-sm">Mulakan percuma</a>
+          <a href={`${base}/beli/poket`} className="ph-cta ml-3 min-h-tap text-sm">Beli Edisi Poket</a>
         </nav>
 
         <button

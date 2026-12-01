@@ -7,7 +7,7 @@ import { BackToTop } from "@/components/BackToTop";
 
 const title = "Perpustakaan Hati | Karya untuk jiwa yang pernah terluka";
 const description =
-  "Bahan bacaan psikologi hubungan dalam Bahasa Melayu oleh Rahimam. Mulakan dengan Edisi Poket, percuma.";
+  "Bahan bacaan psikologi hubungan dalam Bahasa Melayu oleh Rahimam. Mulakan dengan Edisi Poket, RM 9.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

@@ -177,10 +177,10 @@ export function Catalog({ publications = [], prices = {} }: { publications?: Pub
                   </a>
                 )}
                 <a
-                  href={t.id === "poket" ? "#percuma" : `/beli/${t.id}`}
+                  href={`/beli/${t.id}`}
                   className="ph-cta mt-auto inline-flex min-h-tap items-center justify-center"
                 >
-                  {t.id === "poket" ? "Dapatkan percuma" : `Beli ${t.name}`}
+                  {`Beli ${t.name}`}
                 </a>
               </article>
             ))}

@@ -76,7 +76,7 @@ export default function Home() {
         <Section index="04" id="bab" title="Intai beberapa bab" intro="Pratonton kulit edisi A4 terkini dan tujuh bab utama seperti mana ia ditulis.">
           <ChapterPreview />
         </Section>
-        <Section index="05" id="plat" tone="soft" title="Enam plat Edisi Poket" intro="Ilustrasi dalam edisi percuma, satu untuk setiap bab yang kamu baca.">
+        <Section index="05" id="plat" tone="soft" title="Enam plat Edisi Poket" intro="Ilustrasi dalam Edisi Poket, satu untuk setiap bab yang kamu baca.">
           <PlateGallery />
         </Section>
         {quotes.length > 0 && (

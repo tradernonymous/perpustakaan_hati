@@ -7,13 +7,13 @@ describe("compact hero", () => {
   const intro = html.split("</section>")[0];
   it("leads with the approved promise and working actions", () => {
     expect(intro).toMatch(/<h1[^>]*>[\s\S]*Bacaan kecil\.[\s\S]*Ruang untuk pulih\./);
-    expect(intro).toMatch(/href="#percuma"[^>]*>Mulakan percuma/);
-    expect(intro).toMatch(/href="#edisi"[^>]*>Lihat koleksi/);
+    expect(intro).toMatch(/href="\/beli\/poket"[^>]*>Beli Edisi Poket · RM 9/);
+    expect(intro).toMatch(/href="#percuma"[^>]*>Baca percuma/);
   });
-  it("keeps registration reachable outside the compact introduction", () => {
+  it("keeps the free read reachable outside the compact introduction", () => {
     expect(intro).not.toContain("<form");
     expect(html).toContain('id="percuma"');
-    expect(html).toContain('id="lib-email"');
+    expect(html).toContain('href="/beli/poket"');
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
   });
   it("uses HeroOrbit3D full-bleed behind the content, loaded client-side", () => {

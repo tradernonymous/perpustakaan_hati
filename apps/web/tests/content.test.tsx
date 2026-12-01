@@ -14,7 +14,7 @@ describe("tier ladder matches docs/brand/tier-naming.md", () => {
     expect(TIERS.map((t) => t.name)).toEqual(["Edisi Poket", "Edisi Membangun", "Teman Hidup"]);
   });
   it("has the locked prices", () => {
-    expect(TIERS.map((t) => t.price)).toEqual(["Percuma", "RM 29–49", "RM 79–149"]);
+    expect(TIERS.map((t) => t.price)).toEqual(["RM 9", "RM 29–49", "RM 79–149"]);
   });
   it("uses the locked subcopy", () => {
     expect(TIERS[0].subcopy).toBe("Ringkas, menyentuh, mudah dibawa.");
@@ -29,7 +29,7 @@ describe("tier ladder matches docs/brand/tier-naming.md", () => {
     const html = renderToStaticMarkup(<TierCompare />);
     for (const t of TIERS) {
       expect(html).toContain(t.name);
-      expect(html).toContain(t.id === "poket" ? "Percuma" : formatRM(priceSen(t.id)));
+      expect(html).toContain(formatRM(priceSen(t.id)));
     }
   });
 });
@@ -70,13 +70,13 @@ describe("safety footer", () => {
 });
 
 describe("hero and sticky CTA", () => {
-  it("hero carries the tagline and a CTA to the opt-in", () => {
+  it("hero carries the tagline, the free read and the buy CTA", () => {
     const html = renderToStaticMarkup(<Hero />);
     expect(html).toContain("Ruang untuk pulih.");
     expect(html).toContain('id="percuma"');
-    expect(html).toContain('id="lib-email"');
+    expect(html).toContain('href="/beli/poket"');
   });
-  it("sticky CTA links to the opt-in", () => {
-    expect(renderToStaticMarkup(<StickyCta />)).toContain('href="#percuma"');
+  it("sticky CTA links to the Edisi Poket checkout", () => {
+    expect(renderToStaticMarkup(<StickyCta />)).toContain('href="/beli/poket"');
   });
 });

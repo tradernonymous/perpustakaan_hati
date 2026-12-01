@@ -9,7 +9,6 @@ describe("validateCheckout", () => {
     expect(validateCheckout(ok)).toEqual({ ok: true, value: { cart: { product: "membangun", bump: false }, email: "a@x.com", phone: "+60123456789", method: "fpx" } });
   });
   it.each([
-    [{ ...ok, product: "poket" }, /produk/i],
     [{ ...ok, product: "__proto__" }, /produk/i],
     [{ ...ok, email: "" }, /e-mel/i],
     [{ ...ok, email: "nope" }, /e-mel/i],
@@ -25,6 +24,10 @@ describe("validateCheckout", () => {
   it("allows an empty phone", () => {
     const r = validateCheckout({ ...ok, phone: "" });
     expect(r).toMatchObject({ ok: true, value: { phone: null } });
+  });
+  it("accepts the poket product", () => {
+    const r = validateCheckout({ ...ok, product: "poket" });
+    expect(r).toMatchObject({ ok: true, value: { cart: { product: "poket", bump: false } } });
   });
 });
 

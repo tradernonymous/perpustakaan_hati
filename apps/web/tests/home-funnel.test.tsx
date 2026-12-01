@@ -10,21 +10,21 @@ describe("dark home funnel", () => {
   it("renders exactly one h1", () => {
     expect(html.match(/<h1[\s>]/g)?.length).toBe(1);
   });
-  it("puts the free opt-in inside the hero, before the how-it-works band", () => {
+  it("puts the free read inside the hero, before the how-it-works band", () => {
     expect(pos("atas")).toBeGreaterThan(-1);
     expect(pos("percuma")).toBeGreaterThan(pos("atas"));
     expect(pos("percuma")).toBeLessThan(pos("cara"));
     expect(html.match(/id="percuma"/g)?.length).toBe(1);
-    expect(html).toContain('id="lib-email"');
+    expect(html).toContain('href="/beli/poket"');
   });
   it("orders the funnel: how it works, features, tiers, chapters, plates, and faq", () => {
     const order = ["cara", "interaktif", "edisi", "bab", "plat", "soalan"].map(pos);
     expect(order.every((n) => n > -1)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
-  it("ends with a closing call to action that points back to the opt-in", () => {
+  it("ends with a closing call to action that points to the checkout", () => {
     const out = renderToStaticMarkup(<ClosingCta />);
-    expect(out).toContain('href="#percuma"');
+    expect(out).toContain('href="/beli/poket"');
     expect(out).toMatch(/<h2/);
     expect(html.lastIndexOf('id="penutup"')).toBeGreaterThan(pos("soalan"));
   });

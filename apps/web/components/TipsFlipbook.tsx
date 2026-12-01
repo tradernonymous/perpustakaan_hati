@@ -166,7 +166,7 @@ export function TipsFlipbook({ initialPage = 1, artwork, signup, signedIn = fals
           </section>
         )}
       </dialog>
-      {signup ?? (!signedIn && <a href={`/pustaka?halaman=${page}`} className="ph-cta min-h-tap justify-center">Daftar &amp; buka Edisi Poket</a>)}
+      {signup ?? (!signedIn && <a href="/beli/poket" className="ph-cta min-h-tap justify-center">Beli Edisi Poket · RM 9</a>)}
       {signup && <a href={`${TIPS_PATH}?halaman=${page}`} className="inline-flex min-h-tap items-center justify-center text-sm text-fg-healing underline">Buka pembaca penuh</a>}
     </div>
   );
