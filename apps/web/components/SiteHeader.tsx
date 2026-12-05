@@ -65,41 +65,43 @@ export function SiteHeader({ base = "" }: { base?: string }) {
           aria-label={open ? "Tutup menu" : "Buka menu"}
           onClick={() => setOpen((v) => !v)}
         >
-          <span aria-hidden="true" className="text-xl leading-none">{open ? "×" : "☰"}</span>
+          <span aria-hidden="true" className="ph-burger" data-open={open}>
+            <i /><i /><i />
+          </span>
         </button>
       </div>
 
       {open && (
-        <nav id="menu-mudah-alih" aria-label="Menu mudah alih" className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-surface-raised px-4 pb-4 sm:px-5 lg:hidden">
+        <nav id="menu-mudah-alih" aria-label="Menu mudah alih" className="ph-mobile-menu max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-surface-raised px-4 pb-4 sm:px-5 lg:hidden">
           <ul className="flex flex-col">
             {NAV.map((n) => (
-              <li key={n.href}>
+              <li key={n.href} className="ph-mobile-menu-item">
                 <a href={`${base}${n.href}`} onClick={() => setOpen(false)} className="flex min-h-tap items-center border-b border-line text-fg">
                   {n.label}
                 </a>
               </li>
             ))}
-            <li>
+            <li className="ph-mobile-menu-item">
               <a href={`${base}#interaktif`} onClick={() => setOpen(false)} className="flex min-h-tap items-center border-b border-line text-fg">
                 Ruang Interaktif
               </a>
             </li>
-            {temanHatiEnabled && <li>
+            {temanHatiEnabled && <li className="ph-mobile-menu-item">
               <a href="/teman-hati" onClick={() => setOpen(false)} className="flex min-h-tap items-center border-b border-line text-fg">
                 Teman Hati AI
               </a>
             </li>}
-            <li>
+            <li className="ph-mobile-menu-item">
               <a href="/kad-jujur-hati" onClick={() => setOpen(false)} className="flex min-h-tap items-center border-b border-line text-fg">
                 Kad Jujur Hati
               </a>
             </li>
-            <li>
+            <li className="ph-mobile-menu-item">
               <a href="/cermin-pasangan" onClick={() => setOpen(false)} className="flex min-h-tap items-center border-b border-line text-fg">
                 Cermin Pasangan
               </a>
             </li>
-            <li>
+            <li className="ph-mobile-menu-item">
               <a href="/pustaka" onClick={() => setOpen(false)} className="flex min-h-tap items-center font-medium text-fg-healing">
                 Pustaka Saya
               </a>
