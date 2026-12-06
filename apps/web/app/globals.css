@@ -283,6 +283,128 @@ body:has(#menu-mudah-alih) .ph-sticky-cta { display: none; }
   100% { opacity: 0; transform: translateX(105%); }
 }
 
+/* ---- Teman Hidup premium spotlight (top of the ladder) --------
+   The premium edition gets three quiet cues on the comparison cards so it
+   reads as the top step, not just another card: a gold spotlight behind the
+   cover, a slow shimmering hairline around the stage, and the price set in
+   the brand gold foil. Driven off data-tier="teman-hidup", so Poket and
+   Membangun are untouched. Scoped to the storefront. */
+.ph-storefront .ph-book-stage[data-tier="teman-hidup"] {
+  position: relative;
+}
+.ph-storefront .ph-book-stage[data-tier="teman-hidup"]::before {
+  content: "";
+  position: absolute;
+  inset: -18% -22%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(58% 58% at 50% 46%, rgb(201 168 106 / 0.3), rgb(201 168 106 / 0.1) 46%, transparent 72%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ph-storefront .ph-book-stage[data-tier="teman-hidup"]::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(from var(--ph-th-spin, 0deg),
+      transparent 0deg, var(--gold) 40deg, var(--gold-light) 62deg,
+      transparent 110deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: ph-th-spin 7s linear infinite;
+    pointer-events: none;
+  }
+}
+@property --ph-th-spin {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes ph-th-spin { to { --ph-th-spin: 360deg; } }
+/* Price + name in the gold foil (display type >= the 32px floor is not
+   required here: these are large display faces already). */
+.ph-storefront .ph-compare-desktop .ph-card:has([data-tier="teman-hidup"]) .font-display.text-lg {
+  background: var(--foil-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active), print {
+  .ph-storefront .ph-book-stage[data-tier="teman-hidup"]::before { background: none; }
+  .ph-storefront .ph-book-stage[data-tier="teman-hidup"]::after { display: none; }
+  .ph-storefront .ph-compare-desktop .ph-card:has([data-tier="teman-hidup"]) .font-display.text-lg {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: var(--gold-light);
+  }
+}
+
+/* ---- Holographic CTA + subtle distress glitch (hero, scoped) --------
+   Holo: glass fill, moving conic sheen, foil-gradient label. Glitch: a
+   rare RGB-split micro-jitter on the headline. Scoped to the void
+   storefront so checkout/reader surfaces stay untouched. */
+
+.ph-storefront.ph-void .ph-cta-holo {
+  --holo-edge: rgb(201 168 106 / 0.55);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--holo-edge);
+  background:
+    linear-gradient(135deg, rgb(201 168 106 / 0.14), rgb(91 155 125 / 0.18) 55%, transparent);
+  backdrop-filter: blur(10px) saturate(1.25);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+}
+.ph-storefront.ph-void .ph-cta-holo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: conic-gradient(from var(--holo-a, 0deg),
+    transparent 0deg, rgb(201 168 106 / 0.4) 40deg,
+    rgb(125 184 149 / 0.34) 80deg, transparent 130deg, transparent 360deg);
+  animation: ph-holo-sweep 5s linear infinite;
+  z-index: -1;
+}
+.ph-storefront.ph-void .ph-cta-holo > span {
+  background: var(--foil-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.ph-storefront.ph-void .ph-cta-holo:hover { transform: translateY(-1px); }
+.ph-storefront.ph-void .ph-cta-holo:active { transform: translateY(0); }
+@keyframes ph-holo-sweep { to { --holo-a: 360deg; } }
+@property --holo-a {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* Distress glitch: the label carries an RGB-split fringe, plus a brief
+   micro-jitter every few seconds. Quiet at rest. */
+.ph-glitch {
+  position: relative;
+  display: inline-block;
+  text-shadow:
+    0.5px 0 rgb(194 90 88 / 0.45),
+    -0.5px 0 rgb(125 184 149 / 0.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ph-glitch { animation: ph-glitch-jitter 3.4s steps(1) infinite; }
+}
+@keyframes ph-glitch-jitter {
+  0%, 93%, 100% { transform: none; opacity: 1; }
+  94% { transform: translate(1px, -1px); opacity: 0.92; }
+  95% { transform: translate(-1.5px, 0.5px); }
+  96% { transform: translate(0.5px, 1px); opacity: 0.96; }
+  97% { transform: none; opacity: 1; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .ph-faq[open] .ph-faq-answer {
     animation: ph-disclose var(--motion-feedback-dur) var(--motion-feedback-ease);
@@ -293,24 +415,4 @@ body:has(#menu-mudah-alih) .ph-sticky-cta { display: none; }
 }
 
 
-/* A single foil sweep on chapter and catalog covers. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .ph-book-object :is(.ph-a4-cover, .ph-chapter-art) { position: relative; }
-  .ph-book-object :is(.ph-a4-cover, .ph-chapter-art)::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(112deg, transparent 34%, var(--gold-light) 50%, transparent 66%);
-    opacity: 0;
-    transform: translateX(-105%);
-  }
-  .ph-book-stage:hover .ph-book-object :is(.ph-a4-cover, .ph-chapter-art)::after {
-    animation: ph-cover-foil 550ms var(--motion-feedback-ease);
-  }
-}
-@keyframes ph-cover-foil {
-  0% { opacity: 0; transform: translateX(-105%); }
-  46% { opacity: .22; }
-  100% { opacity: 0; transform: translateX(105%); }
-}
+

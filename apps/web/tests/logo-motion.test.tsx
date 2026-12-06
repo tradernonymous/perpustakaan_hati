@@ -40,7 +40,7 @@ describe("animated logo files (build-animated-logos.py)", () => {
 describe("animated logos on the site", () => {
   it("renders the void hero headline without BrandMark (3D orbit is client-only)", () => {
     const html = renderToStaticMarkup(<Hero />);
-    expect(html).toContain("Bacaan kecil.");
+    expect(html).toContain("Ruang untuk pulih.");
     expect(html).not.toContain("ph-logo-lockup");
     // BrandMark's "Perpustakaan Hati" aria-label is gone: HeroOrbit3D uses dynamic ssr:false
   });
@@ -91,7 +91,7 @@ describe("website_sam ports", () => {
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain("Perpustakaan Hati"); /* BrandMark aria-label */
     expect(html).toContain('aria-hidden="true"'); /* decorative dots + glow */
-    expect(html).toContain("Bacaan kecil.");
+    expect(html).toContain("Ruang untuk pulih.");
     const flipCss = readFileSync(path.join(__dirname, "../components/TipsFlipbook.module.css"), "utf8");
     expect(flipCss).toContain("rotateX(6deg)");
   });

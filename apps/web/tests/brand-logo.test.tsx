@@ -18,7 +18,7 @@ describe("3.2 Daylight Grove hero", () => {
   it("renders the compact headline as live text", () => {
     const html = renderToStaticMarkup(<Hero />);
     expect(html).toContain('id="hero-heading"');
-    expect(html).toContain("Bacaan kecil.");
+    expect(html).toContain("Ruang untuk pulih.");
   });
   it("identifies the healing promise in the hero subline (Void Luxury 4.0)", () => {
     const html = renderToStaticMarkup(<Hero />);
