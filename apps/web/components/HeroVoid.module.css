@@ -1,22 +1,55 @@
 .stage {
   --foil: var(--gold-light, #e6ce9c);
+  position: relative;
+  isolation: isolate;
   display: grid;
-  align-items: center;
-  gap: 2rem;
-  padding: clamp(3rem, 7vw, 7rem) max(1.25rem, calc((100% - 82rem) / 2));
-  background: radial-gradient(ellipse at 85% 45%, #162421, transparent 60%), #080e0d;
+  align-items: end;
+  gap: 1.5rem;
+  padding: clamp(7rem, 16vw, 11rem) max(1.25rem, calc((100% - 82rem) / 2)) clamp(3rem, 7vw, 6rem);
+  background: radial-gradient(ellipse at 60% 38%, #162421, transparent 62%), #080e0d;
   color: #faf5eb;
   border-bottom: 1px solid #35403a;
+  min-height: min(88svh, 56rem);
+}
+/* The 3D orbit bleeds behind everything. Text drops to a bottom-left overlay. */
+.exhibit {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  pointer-events: none;
+}
+.canvasLayer {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: radial-gradient(ellipse closest-side at 55% 46%, #34504755, transparent);
+}
+.canvasLayer::before {
+  content: ''; position: absolute; inset: 12% 18%; border: 1px solid #a9c2ac29;
+  border-radius: 50%; transform: rotate(-16deg); pointer-events: none;
+}
+.caption {
+  position: absolute;
+  top: clamp(4.5rem, 9vw, 6rem);
+  right: max(1.25rem, calc((100% - 82rem) / 2));
+  display: flex; align-items: center; gap: .85rem; color: #bcc8bf;
 }
 .content, .exhibit { min-width: 0; }
-.kicker, .caption {
+.content {
+  position: relative;
+  z-index: 1;
+  max-width: 46rem;
+}
+.caption {
   font: 500 .75rem/1.5 ui-monospace, monospace;
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--foil);
+  z-index: 1;
 }
-.kicker { margin: 0 0 1.75rem; }
-.kicker span { opacity: .65; margin-inline: .4em; }
+.caption span { color: var(--foil); }
+.caption::before { content: ''; width: 2rem; height: 1px; background: currentColor; }
 .headline {
   margin: 0;
   font: 500 clamp(3.1rem, 6vw, 6.4rem)/1.02 var(--font-display, system-ui), sans-serif;
@@ -24,23 +57,59 @@
   text-wrap: balance;
 }
 .headline em { font-family: Georgia, serif; font-weight: 400; color: var(--foil); }
-.subline { max-width: 40ch; margin: 1.5rem 0 2rem; font-size: 1.075rem; line-height: 1.65; color: #c6cfc7; }
+.subline { max-width: 40ch; margin: 1.25rem 0 1.75rem; font-size: 1.075rem; line-height: 1.65; color: #c6cfc7; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .actions a { min-height: 44px; }
-.exhibit { margin: 0; }
-.canvasLayer {
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 1.35;
-  background: radial-gradient(ellipse closest-side, #34504755, transparent);
+/* Floating glass chips over the canvas — price + length, the two facts that decide a buy. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
 }
-.canvasLayer::before {
-  content: ''; position: absolute; inset: 10% 15%; border: 1px solid #a9c2ac29;
-  border-radius: 50%; transform: rotate(-16deg); pointer-events: none;
+.chips li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .45em;
+  padding: .5rem 1rem;
+  border: 1px solid rgb(201 168 106 / 0.28);
+  border-radius: 999px;
+  background: rgb(8 14 13 / 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font: 500 .8125rem/1.2 var(--font-body, system-ui), sans-serif;
+  color: #e9cea2;
 }
-.caption { display: flex; align-items: center; gap: .85rem; color: #bcc8bf; }
-.caption span { color: var(--foil); }
-.caption::before { content: ''; width: 2rem; height: 1px; background: currentColor; }
+.chips b { font-family: var(--font-display, Georgia), serif; font-size: 1.0625rem; font-weight: 600; color: #faf5eb; }
+@media (prefers-reduced-motion: no-preference) {
+  .chips li { animation: ph-chip-float 7s var(--ease-out, ease-out) infinite; }
+  .chips li:nth-child(2) { animation-delay: 1.6s; }
+}
+@keyframes ph-chip-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+/* Legibility scrim under the overlay copy. */
+.content::before {
+  content: '';
+  position: absolute;
+  inset: -3rem -2rem -2rem -3rem;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(105deg, rgb(8 14 13 / 0.82) 0%, rgb(8 14 13 / 0.55) 46%, transparent 74%);
+}
 @media (min-width: 800px) {
-  .stage { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); min-height: min(80svh, 53rem); padding-inline: max(4vw, calc((100% - 82rem) / 2)); }
+  .stage { padding-inline: max(4vw, calc((100% - 82rem) / 2)); }
+}
+@media (max-width: 799px) {
+  /* Small screens: canvas on top, copy below it, no scrim needed. */
+  .stage { align-items: stretch; padding-top: clamp(4rem, 12vw, 6rem); }
+  .exhibit { position: relative; inset: auto; aspect-ratio: 1.15; }
+  .canvasLayer { position: relative; }
+  .caption { top: auto; bottom: .5rem; right: 1rem; }
+  .content { max-width: none; }
+  .content::before { display: none; }
 }

@@ -10,21 +10,24 @@ export function Hero() {
       <section id="atas" aria-labelledby="hero-heading" className={`${styles.stage} ph-scroll-hero-out`}>
         <PointerParallax className="min-w-0">
           <div className={`${styles.content} ph-parallax-layer`}>
-            <p className={styles.kicker}>Perpustakaan Hati <span>/</span> Edisi Poket</p>
             <h1 id="hero-heading" className={styles.headline}>
-              Bacaan kecil.<br /><em>Ruang untuk pulih.</em>
+              <span className="ph-glitch" data-text="Ruang untuk pulih.">Ruang untuk pulih.</span>
             </h1>
             <p className={styles.subline}>
               Tulisan tentang hubungan dan pemulihan diri, dalam Bahasa Melayu yang dekat di hati.
             </p>
             <div className={styles.actions}>
-              <a href="/beli/poket" className="ph-cta inline-flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
-                Beli Edisi Poket · RM 9
+              <a href="/beli/poket" className="ph-cta ph-cta-holo inline-flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+                <span>Beli Edisi Poket · RM 9</span>
               </a>
               <a href="#percuma" className="btn-ghost inline-flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
                 Baca percuma
               </a>
             </div>
+            <ul className={styles.chips} aria-label="Ringkasan Edisi Poket">
+              <li><b>RM 9</b> sekali bayar</li>
+              <li><b>15–25</b> muka surat</li>
+            </ul>
           </div>
         </PointerParallax>
         <figure className={styles.exhibit}>

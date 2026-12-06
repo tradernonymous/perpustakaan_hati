@@ -60,7 +60,7 @@ export function MobileTierCompare({ editions, rows }: { editions: Edition[]; row
       <div className="mt-3 grid grid-cols-2 gap-2.5">
         {chosen.map((edition) => (
           <a key={edition.id} href={edition.href} aria-label={`Lihat ${edition.name}`}
-            className="btn-ghost min-w-0 px-2 py-2 text-center text-sm leading-snug">
+            className="btn-ghost min-w-0 whitespace-nowrap px-2 py-2 text-center text-sm leading-snug">
             Lihat edisi
           </a>
         ))}
