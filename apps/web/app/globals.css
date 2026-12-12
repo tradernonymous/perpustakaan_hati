@@ -10,6 +10,7 @@
 @import "../styles/motion-scenes.css";
 @import "../styles/motion-upgrade.css";
 @import "../styles/motion-psyche.css";
+@import "../styles/motion-polish.css";
 
 @tailwind base;
 @tailwind components;
