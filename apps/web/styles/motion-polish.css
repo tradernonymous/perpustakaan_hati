@@ -1,0 +1,62 @@
+/* Interaction polish, adapted from transitions.dev (accordion) and the
+   hover/press layer the design references call for. Durations come from the
+   --motion-* role tokens, so reduced motion collapses them to 0ms.
+   Animate transform, opacity and grid rows only. */
+
+/* ============ Accordion (FAQ) ============ */
+/* grid-template-rows 0fr -> 1fr gives a clean height tween with no JS
+   measuring; the inner element clips the overflow. */
+.ph-faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-feedback-dur) var(--motion-feedback-ease);
+}
+.ph-faq[data-open="true"] .ph-faq-panel {
+  grid-template-rows: 1fr;
+  transition-duration: var(--motion-entrance-dur);
+  transition-timing-function: var(--motion-entrance-ease);
+}
+.ph-faq-inner {
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--motion-feedback-dur) var(--motion-feedback-ease);
+}
+.ph-faq[data-open="true"] .ph-faq-inner {
+  opacity: 1;
+  transition-duration: var(--motion-entrance-dur);
+}
+.ph-faq-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: transform var(--motion-feedback-dur) var(--motion-feedback-ease);
+}
+.ph-faq[data-open="true"] .ph-faq-mark { transform: rotate(45deg); }
+
+/* ============ Hover and press ============ */
+/* Ghost buttons step on hover and press on click, matching the .ph-cta feel. */
+.btn-ghost {
+  transition:
+    transform var(--motion-feedback-dur) var(--motion-feedback-ease),
+    border-color var(--motion-feedback-dur) var(--motion-feedback-ease),
+    background-color var(--motion-feedback-dur) var(--motion-feedback-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover { transform: translateY(-1px); }
+}
+.btn-ghost:active { transform: translateY(1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-faq-panel,
+  .ph-faq-inner,
+  .ph-faq-mark,
+  .btn-ghost {
+    transition-duration: 0.01ms;
+  }
+  .btn-ghost:hover,
+  .btn-ghost:active { transform: none; }
+}
